@@ -235,6 +235,36 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* Privacy, Cookies & Google AdSense Notice */}
+        <section className="space-y-4 border-t border-white/10 pt-10">
+          <h2 className="font-display text-2xl font-semibold text-white">
+            Privacidad, cookies y publicidad
+          </h2>
+          <div className="rounded-xl border border-white/10 bg-[#0B101B] p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+            <p>
+              OpenRadar3D no solicita registro de usuarios ni almacena datos personales identificables
+              en sus servidores. Las preferencias locales de visualización (calidad gráfica, modo de
+              iluminación o aeropuerto seleccionado) se gestionan únicamente en tu navegador.
+            </p>
+            <p>
+              Este sitio utiliza <strong className="font-semibold text-white">Google AdSense</strong>{' '}
+              para ayudar a financiar los costes de dominio y alojamiento. Google y sus socios
+              publicitarios pueden utilizar cookies o identificadores para mostrar anuncios
+              personalizados o no personalizados en función de tu consentimiento previo (RGPD/UE).
+              Puedes consultar cómo gestiona Google estos datos en la{' '}
+              <a
+                href="https://policies.google.com/technologies/ads"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sky-400 underline underline-offset-4 hover:text-sky-300"
+              >
+                Política de privacidad y publicidad de Google
+              </a>
+              .
+            </p>
+          </div>
 
           <div className="pt-4 flex flex-wrap gap-3">
             <button
