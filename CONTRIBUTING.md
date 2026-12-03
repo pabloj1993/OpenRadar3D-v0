@@ -1,6 +1,6 @@
-# Guía de contribución — Barajas 3D Radar
+# Guía de contribución — OpenRadar3D
 
-¡Gracias por tu interés en contribuir a **Barajas 3D Radar**! Este es un proyecto de código abierto bajo licencia **MIT** centrado en fuentes abiertas de telemetría aeronáutica.
+¡Gracias por tu interés en contribuir a **OpenRadar3D** (`openradar3d.com`)! Este es un proyecto de código abierto bajo licencia **MIT** centrado en fuentes abiertas de telemetría aeronáutica y escenarios aeroportuarios 3D.
 
 ---
 

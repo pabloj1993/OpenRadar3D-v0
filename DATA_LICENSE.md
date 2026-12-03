@@ -1,6 +1,6 @@
 # Licencias de Datos y Atribuciones (ODbL 1.0 y Fuentes Abiertas)
 
-El código fuente de **Barajas 3D Radar** se distribuye bajo la licencia **MIT** (ver [`LICENSE`](./LICENSE)). Los conjuntos de datos y servicios de telemetría en vivo utilizados por la aplicación conservan sus propias licencias y condiciones de uso.
+El código fuente de **OpenRadar3D** (`openradar3d.com`) se distribuye bajo la licencia **MIT** (ver [`LICENSE`](./LICENSE)). Los conjuntos de datos y servicios de telemetría en vivo utilizados por la aplicación conservan sus propias licencias y condiciones de uso.
 
 ---
 

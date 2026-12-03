@@ -5,6 +5,7 @@ import { ContactPage } from './components/ContactPage.tsx';
 import { ProjectPage } from './components/ProjectPage.tsx';
 import { RadarOverlay } from './components/RadarOverlay.tsx';
 import { TopNavBar } from './components/TopNavBar.tsx';
+import { resolveInitialAirportFromLocation, type AirportSpec } from './data/airports.ts';
 import type {
   ActiveProvider,
   AirportWeatherResponse,
@@ -21,6 +22,9 @@ import type {
 
 export default function App() {
   const [activePage, setActivePage] = useState<AppPageId>('radar');
+  const [activeAirport, setActiveAirport] = useState<AirportSpec>(() =>
+    resolveInitialAirportFromLocation(),
+  );
   const [flights, setFlights] = useState<LiveAircraft[]>([]);
   const [selectedFlightId, setSelectedFlightId] = useState<string | null>(null);
   const [flightDetails, setFlightDetails] = useState<FlightDetailsResponse | null>(null);
@@ -55,41 +59,53 @@ export default function App() {
   const abortRef = useRef<AbortController | null>(null);
   const inFlightRef = useRef(false);
 
-  const loadFlights = useCallback(async (source: DataSourceId, force = false) => {
-    if (inFlightRef.current && !force) return;
-    if (force) {
-      abortRef.current?.abort();
-    }
-    const controller = new AbortController();
-    abortRef.current = controller;
-    inFlightRef.current = true;
+  const loadFlights = useCallback(
+    async (airportIcao: string, radiusNm: number, source: DataSourceId, force = false) => {
+      if (inFlightRef.current && !force) return;
+      if (force) {
+        abortRef.current?.abort();
+      }
+      const controller = new AbortController();
+      abortRef.current = controller;
+      inFlightRef.current = true;
 
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/api/flights?source=${encodeURIComponent(source)}&radius=28`, {
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        throw new Error(`HTTP_${res.status}`);
+      setIsLoading(true);
+      try {
+        const params = new URLSearchParams({
+          airport: airportIcao,
+          source,
+          radius: String(radiusNm),
+        });
+        const res = await fetch(`/api/flights?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP_${res.status}`);
+        }
+        const data = (await res.json()) as FlightsApiResponse;
+        setFlights(data.flights);
+        setActiveProvider(data.activeProvider);
+        setFallbackNotice(data.fallbackNotice);
+        setLastUpdated(data.timestamp);
+        setErrorMessage(null);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setErrorMessage('Error temporal al consultar posiciones en vivo.');
+      } finally {
+        if (abortRef.current === controller) {
+          inFlightRef.current = false;
+        }
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
-      const data = (await res.json()) as FlightsApiResponse;
-      setFlights(data.flights);
-      setActiveProvider(data.activeProvider);
-      setFallbackNotice(data.fallbackNotice);
-      setLastUpdated(data.timestamp);
-      setErrorMessage(null);
-    } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
-      setErrorMessage('Error temporal al consultar posiciones en vivo.');
-    } finally {
-      if (abortRef.current === controller) {
-        inFlightRef.current = false;
-      }
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    document.title = `OpenRadar3D · ${activeAirport.iata} (${activeAirport.icao})`;
+  }, [activeAirport]);
 
   useEffect(() => {
     fetch('/api/sources')
@@ -98,32 +114,39 @@ export default function App() {
         if (data) setSourcesStatus(data);
       })
       .catch(() => {});
+  }, []);
 
+  useEffect(() => {
+    let cancelled = false;
     const fetchWeather = () => {
-      fetch('/api/weather')
+      fetch(`/api/weather?icao=${encodeURIComponent(activeAirport.icao)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((data: AirportWeatherResponse | null) => {
-          if (data) setWeather(data);
+          if (!cancelled && data) setWeather(data);
         })
         .catch(() => {});
     };
 
+    setWeather(null);
     fetchWeather();
     const weatherTimer = window.setInterval(fetchWeather, 180_000);
-    return () => window.clearInterval(weatherTimer);
-  }, []);
+    return () => {
+      cancelled = true;
+      window.clearInterval(weatherTimer);
+    };
+  }, [activeAirport.icao]);
 
   useEffect(() => {
-    loadFlights(requestedSource, true);
+    loadFlights(activeAirport.icao, activeAirport.defaultRadiusNm, requestedSource, true);
     const timer = window.setInterval(() => {
-      loadFlights(requestedSource, false);
+      loadFlights(activeAirport.icao, activeAirport.defaultRadiusNm, requestedSource, false);
     }, 4000);
     return () => {
       window.clearInterval(timer);
       abortRef.current?.abort();
       inFlightRef.current = false;
     };
-  }, [requestedSource, loadFlights]);
+  }, [activeAirport.icao, activeAirport.defaultRadiusNm, requestedSource, loadFlights]);
 
   const selectedFlight = useMemo(
     () => flights.find((f) => f.id === selectedFlightId) || null,
@@ -185,6 +208,28 @@ export default function App() {
     setFocusFlightSeq((s) => s + 1);
   }, []);
 
+  const handleSelectAirport = useCallback((nextAirport: AirportSpec) => {
+    setSelectedFlightId(null);
+    setFlightDetails(null);
+    setFollowSelected(false);
+    setFlights([]);
+    setErrorMessage(null);
+    setActivePreset('overview');
+    setActiveAirport(nextAirport);
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      const hostPrefix = url.hostname.split('.')[0]?.toLowerCase() || '';
+      if (hostPrefix === nextAirport.subdomain) {
+        url.searchParams.delete('airport');
+        url.searchParams.delete('ap');
+      } else {
+        url.searchParams.set('airport', nextAirport.iata.toLowerCase());
+      }
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    }
+  }, []);
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#070B12]">
       <TopNavBar activePage={activePage} onNavigate={setActivePage} />
@@ -198,6 +243,7 @@ export default function App() {
           aria-hidden={activePage !== 'radar'}
         >
           <BarajasViewport
+            airport={activeAirport}
             flights={flights}
             flightsTimestamp={lastUpdated}
             selectedFlightId={selectedFlightId}
@@ -215,6 +261,8 @@ export default function App() {
           />
 
           <RadarOverlay
+            airport={activeAirport}
+            onSelectAirport={handleSelectAirport}
             flights={flights}
             selectedFlight={selectedFlight}
             flightDetails={flightDetails}
@@ -229,7 +277,9 @@ export default function App() {
             lastUpdated={lastUpdated}
             isLoading={isLoading}
             errorMessage={errorMessage}
-            onManualRefresh={() => loadFlights(requestedSource)}
+            onManualRefresh={() =>
+              loadFlights(activeAirport.icao, activeAirport.defaultRadiusNm, requestedSource, true)
+            }
             lightingMode={lightingMode}
             onChangeLighting={setLightingMode}
             graphicsQuality={graphicsQuality}

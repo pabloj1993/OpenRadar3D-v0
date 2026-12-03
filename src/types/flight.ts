@@ -17,7 +17,9 @@ export type CameraPresetId =
   | 't123'
   | 'tower'
   | 'runway32'
-  | 'runway18';
+  | 'runway18'
+  | 'terminal'
+  | 'runways';
 
 export interface LiveAircraft {
   id: string;
@@ -86,8 +88,8 @@ export interface FlightsApiResponse {
   fallbackNotice: string | null;
   timestamp: string;
   airport: {
-    icao: 'LEMD';
-    iata: 'MAD';
+    icao: string;
+    iata: string;
     name: string;
     lat: number;
     lon: number;

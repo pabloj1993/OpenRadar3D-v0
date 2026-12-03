@@ -1,24 +1,45 @@
 import * as THREE from 'three';
+import type { CameraPresetId } from '../types/flight.ts';
 
-// Center of Adolfo Suárez Madrid-Barajas Airport (LEMD)
-export const ORIGIN_LAT = 40.488;
-export const ORIGIN_LON = -3.567;
-export const FIELD_ELEVATION_FT = 2001; // 610 meters MSL
+// Default origin: Adolfo Suárez Madrid-Barajas Airport (LEMD)
+export let ORIGIN_LAT = 40.488;
+export let ORIGIN_LON = -3.567;
+export let FIELD_ELEVATION_FT = 2001; // 610 meters MSL
 export const METERS_PER_UNIT = 10; // 1 scene unit = 10 meters
 
 const METERS_PER_DEG_LAT = 111_044;
-const METERS_PER_DEG_LON = 111_320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
+let metersPerDegLon = 111_320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
+
+export function setActiveAirportGeo(lat: number, lon: number, elevationFt: number): void {
+  ORIGIN_LAT = lat;
+  ORIGIN_LON = lon;
+  FIELD_ELEVATION_FT = elevationFt;
+  metersPerDegLon = 111_320 * Math.cos((lat * Math.PI) / 180);
+}
+
+export function getActiveAirportGeo(): { lat: number; lon: number; elevationFt: number } {
+  return { lat: ORIGIN_LAT, lon: ORIGIN_LON, elevationFt: FIELD_ELEVATION_FT };
+}
 
 export function latLonToWorld(lat: number, lon: number, altY = 0): THREE.Vector3 {
-  const x = ((lon - ORIGIN_LON) * METERS_PER_DEG_LON) / METERS_PER_UNIT;
+  const x = ((lon - ORIGIN_LON) * metersPerDegLon) / METERS_PER_UNIT;
   const z = ((ORIGIN_LAT - lat) * METERS_PER_DEG_LAT) / METERS_PER_UNIT;
   return new THREE.Vector3(x, altY, z);
 }
 
-export function latLonToXZ(lat: number, lon: number): { x: number; z: number } {
+export function latLonToXZ(
+  lat: number,
+  lon: number,
+  originLat = ORIGIN_LAT,
+  originLon = ORIGIN_LON,
+): { x: number; z: number } {
+  const lonScale =
+    originLat === ORIGIN_LAT
+      ? metersPerDegLon
+      : 111_320 * Math.cos((originLat * Math.PI) / 180);
   return {
-    x: ((lon - ORIGIN_LON) * METERS_PER_DEG_LON) / METERS_PER_UNIT,
-    z: ((ORIGIN_LAT - lat) * METERS_PER_DEG_LAT) / METERS_PER_UNIT,
+    x: ((lon - originLon) * lonScale) / METERS_PER_UNIT,
+    z: ((originLat - lat) * METERS_PER_DEG_LAT) / METERS_PER_UNIT,
   };
 }
 
@@ -48,7 +69,6 @@ export const BARAJAS_RUNWAYS: RunwaySpec[] = [
     id: '18R-36L',
     labelA: '18R',
     labelB: '36L',
-    // Physical north end (40.531777, -3.574848) -> 18R DTHR (40.522889) -> 36L THR (40.492558)
     startLat: 40.531777,
     startLon: -3.574848,
     endLat: 40.492558,
@@ -61,7 +81,6 @@ export const BARAJAS_RUNWAYS: RunwaySpec[] = [
     id: '18L-36R',
     labelA: '18L',
     labelB: '36R',
-    // Physical north end (40.533158, -3.559391) -> 18L DTHR (40.528117) -> 36R THR (40.501103)
     startLat: 40.533158,
     startLon: -3.559391,
     endLat: 40.501103,
@@ -74,7 +93,6 @@ export const BARAJAS_RUNWAYS: RunwaySpec[] = [
     id: '14L-32R',
     labelA: '14L',
     labelB: '32R',
-    // 14L physical NW end (40.495355, -3.558303) -> 32R DTHR (40.473569) -> SE physical end (40.469599, -3.532178)
     startLat: 40.495355,
     startLon: -3.558303,
     endLat: 40.469599,
@@ -87,7 +105,6 @@ export const BARAJAS_RUNWAYS: RunwaySpec[] = [
     id: '14R-32L',
     labelA: '14R',
     labelB: '32L',
-    // 14R THR (40.484861, -3.576011) -> 32L DTHR (40.463083) -> SE physical end (40.455656, -3.546357)
     startLat: 40.484861,
     startLon: -3.576011,
     endLat: 40.455656,
@@ -99,19 +116,19 @@ export const BARAJAS_RUNWAYS: RunwaySpec[] = [
 ];
 
 export interface CameraPresetConfig {
-  id: 'overview' | 't4' | 't4s' | 't123' | 'tower' | 'runway32' | 'runway18';
+  id: CameraPresetId;
   label: string;
   position: [number, number, number];
   target: [number, number, number];
 }
 
-// Compute preset targets from real lat/lon landmarks
-const t4Pos = latLonToXZ(40.4914, -3.5916);
-const t4sPos = latLonToXZ(40.4945, -3.5672);
-const t2Pos = latLonToXZ(40.4665, -3.5712);
-const towerNorthPos = latLonToXZ(40.4917, -3.5692);
-const rwy32Pos = latLonToXZ(40.468, -3.548);
-const rwy18Pos = latLonToXZ(40.514, -3.567);
+// Compute Barajas preset targets from real lat/lon landmarks
+const t4Pos = latLonToXZ(40.4914, -3.5916, 40.488, -3.567);
+const t4sPos = latLonToXZ(40.4945, -3.5672, 40.488, -3.567);
+const t2Pos = latLonToXZ(40.4665, -3.5712, 40.488, -3.567);
+const towerNorthPos = latLonToXZ(40.4917, -3.5692, 40.488, -3.567);
+const rwy32Pos = latLonToXZ(40.468, -3.548, 40.488, -3.567);
+const rwy18Pos = latLonToXZ(40.514, -3.567, 40.488, -3.567);
 
 export const CAMERA_PRESETS: CameraPresetConfig[] = [
   {

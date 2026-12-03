@@ -21,9 +21,86 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const LEMD_LAT = 40.4835;
-const LEMD_LON = -3.567;
-const LEMD_ELEVATION_FT = 2001;
+interface ServerAirportSpec {
+  icao: string;
+  iata: string;
+  name: string;
+  lat: number;
+  lon: number;
+  elevationFt: number;
+}
+
+const AIRPORT_PRESETS: Record<string, ServerAirportSpec> = {
+  LEMD: {
+    icao: 'LEMD',
+    iata: 'MAD',
+    name: 'Adolfo Suárez Madrid-Barajas',
+    lat: 40.488,
+    lon: -3.567,
+    elevationFt: 2001,
+  },
+  LEBL: {
+    icao: 'LEBL',
+    iata: 'BCN',
+    name: 'Josep Tarradellas Barcelona-El Prat',
+    lat: 41.2974,
+    lon: 2.0833,
+    elevationFt: 14,
+  },
+  LEPA: {
+    icao: 'LEPA',
+    iata: 'PMI',
+    name: 'Palma de Mallorca',
+    lat: 39.5517,
+    lon: 2.7388,
+    elevationFt: 27,
+  },
+  LEMG: {
+    icao: 'LEMG',
+    iata: 'AGP',
+    name: 'Málaga-Costa del Sol',
+    lat: 36.6749,
+    lon: -4.4991,
+    elevationFt: 52,
+  },
+  EGLL: {
+    icao: 'EGLL',
+    iata: 'LHR',
+    name: 'London Heathrow',
+    lat: 51.47,
+    lon: -0.4543,
+    elevationFt: 83,
+  },
+  LFPG: {
+    icao: 'LFPG',
+    iata: 'CDG',
+    name: 'Paris Charles de Gaulle',
+    lat: 49.0097,
+    lon: 2.5479,
+    elevationFt: 392,
+  },
+  KJFK: {
+    icao: 'KJFK',
+    iata: 'JFK',
+    name: 'John F. Kennedy International',
+    lat: 40.6413,
+    lon: -73.7781,
+    elevationFt: 13,
+  },
+};
+
+function resolveAirportPreset(rawCode: unknown): ServerAirportSpec {
+  if (typeof rawCode === 'string') {
+    const clean = rawCode.trim().toUpperCase();
+    if (/^[A-Z0-9]{3,4}$/.test(clean)) {
+      if (AIRPORT_PRESETS[clean]) return AIRPORT_PRESETS[clean];
+      const byIata = Object.values(AIRPORT_PRESETS).find((a) => a.iata === clean);
+      if (byIata) return byIata;
+    }
+  }
+  return AIRPORT_PRESETS.LEMD;
+}
+
 const PORT = Number(process.env.PORT) || 3000;
 
 const VALID_SOURCES = new Set<DataSourceId>([
@@ -260,7 +337,7 @@ const detailsCache = new Map<string, { expiresAt: number; payload: FlightDetails
 const hexMetaCache = new Map<string, CachedHexMeta>();
 const routeMetaCache = new Map<string, CachedRouteMeta>();
 const providerCooldownUntil = new Map<ActiveProvider, { until: number; reason: string }>();
-let weatherCache: { expiresAt: number; payload: AirportWeatherResponse } | null = null;
+const weatherCache = new Map<string, { expiresAt: number; payload: AirportWeatherResponse }>();
 
 // OpenSky OAuth2 token cache
 let openSkyOAuthCache: { token: string; expiresAt: number } | null = null;
@@ -574,11 +651,15 @@ async function enrichOpenFlightsMetadata(flights: LiveAircraft[]): Promise<void>
   }
 }
 
-async function fetchFromAdsbV2(url: string, provider: 'adsb-lol' | 'adsb-fi' | 'airplanes-live'): Promise<LiveAircraft[]> {
+async function fetchFromAdsbV2(
+  url: string,
+  provider: 'adsb-lol' | 'adsb-fi' | 'airplanes-live',
+  airport: ServerAirportSpec,
+): Promise<LiveAircraft[]> {
   const response = await fetch(url, {
     headers: {
       Accept: 'application/json',
-      'User-Agent': 'Barajas3DRadar/1.0 (Open Source ADS-B Viewer)',
+      'User-Agent': 'OpenRadar3D/1.0 (https://openradar3d.com; Open Source ADS-B Viewer)',
     },
     signal: AbortSignal.timeout(5500),
   });
@@ -612,16 +693,16 @@ async function fetchFromAdsbV2(url: string, provider: 'adsb-lol' | 'adsb-fi' | '
     const rawAlt = row.alt_baro;
     const onGround =
       rawAlt === 'ground' ||
-      (typeof rawAlt === 'number' && rawAlt <= LEMD_ELEVATION_FT + 55 && Number(row.gs ?? 0) < 55);
+      (typeof rawAlt === 'number' && rawAlt <= airport.elevationFt + 55 && Number(row.gs ?? 0) < 55);
     const altFt =
       rawAlt === 'ground'
-        ? LEMD_ELEVATION_FT
+        ? airport.elevationFt
         : typeof rawAlt === 'number'
           ? Math.round(rawAlt)
           : typeof row.alt_geom === 'number'
             ? Math.round(row.alt_geom)
-            : LEMD_ELEVATION_FT;
-    const agl = onGround ? 0 : Math.max(0, altFt - LEMD_ELEVATION_FT);
+            : airport.elevationFt;
+    const agl = onGround ? 0 : Math.max(0, altFt - airport.elevationFt);
     const typeCode = row.t ? String(row.t) : null;
     const category = row.category ? String(row.category) : null;
     const heading =
@@ -633,7 +714,7 @@ async function fetchFromAdsbV2(url: string, provider: 'adsb-lol' | 'adsb-fi' | '
             ? row.track
             : 0;
 
-    const { distanceNm, bearingDeg } = haversineNmAndBearing(LEMD_LAT, LEMD_LON, row.lat, row.lon);
+    const { distanceNm, bearingDeg } = haversineNmAndBearing(airport.lat, airport.lon, row.lat, row.lon);
 
     result.push({
       id: hex || callsign,
@@ -681,34 +762,37 @@ async function fetchFromAdsbV2(url: string, provider: 'adsb-lol' | 'adsb-fi' | '
   return result;
 }
 
-async function fetchFromAdsbLol(radiusNm: number): Promise<LiveAircraft[]> {
+async function fetchFromAdsbLol(radiusNm: number, airport: ServerAirportSpec): Promise<LiveAircraft[]> {
   return await fetchFromAdsbV2(
-    `https://api.adsb.lol/v2/lat/${LEMD_LAT}/lon/${LEMD_LON}/dist/${radiusNm}`,
+    `https://api.adsb.lol/v2/lat/${airport.lat}/lon/${airport.lon}/dist/${radiusNm}`,
     'adsb-lol',
+    airport,
   );
 }
 
-async function fetchFromAdsbFi(radiusNm: number): Promise<LiveAircraft[]> {
+async function fetchFromAdsbFi(radiusNm: number, airport: ServerAirportSpec): Promise<LiveAircraft[]> {
   return await fetchFromAdsbV2(
-    `https://opendata.adsb.fi/api/v2/lat/${LEMD_LAT}/lon/${LEMD_LON}/dist/${radiusNm}`,
+    `https://opendata.adsb.fi/api/v2/lat/${airport.lat}/lon/${airport.lon}/dist/${radiusNm}`,
     'adsb-fi',
+    airport,
   );
 }
 
-async function fetchFromAirplanesLive(radiusNm: number): Promise<LiveAircraft[]> {
+async function fetchFromAirplanesLive(radiusNm: number, airport: ServerAirportSpec): Promise<LiveAircraft[]> {
   return await fetchFromAdsbV2(
-    `https://api.airplanes.live/v2/point/${LEMD_LAT}/${LEMD_LON}/${radiusNm}`,
+    `https://api.airplanes.live/v2/point/${airport.lat}/${airport.lon}/${radiusNm}`,
     'airplanes-live',
+    airport,
   );
 }
 
-async function fetchFromOpenSky(radiusNm: number): Promise<LiveAircraft[]> {
+async function fetchFromOpenSky(radiusNm: number, airport: ServerAirportSpec): Promise<LiveAircraft[]> {
   const degLat = radiusNm / 60;
-  const degLon = radiusNm / (60 * Math.cos((LEMD_LAT * Math.PI) / 180));
-  const lamin = (LEMD_LAT - degLat).toFixed(4);
-  const lamax = (LEMD_LAT + degLat).toFixed(4);
-  const lomin = (LEMD_LON - degLon).toFixed(4);
-  const lomax = (LEMD_LON + degLon).toFixed(4);
+  const degLon = radiusNm / (60 * Math.cos((airport.lat * Math.PI) / 180));
+  const lamin = (airport.lat - degLat).toFixed(4);
+  const lamax = (airport.lat + degLat).toFixed(4);
+  const lomin = (airport.lon - degLon).toFixed(4);
+  const lomax = (airport.lon + degLon).toFixed(4);
 
   const { apiBase } = getValidatedOpenSkyBaseUrl();
   const url = `${apiBase}/api/states/all?lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
@@ -751,13 +835,14 @@ async function fetchFromOpenSky(radiusNm: number): Promise<LiveAircraft[]> {
     const callsign = String(s[1] || hex || 'N/A').trim();
     const airline = inferAirline(callsign);
     const onGround = Boolean(s[8]);
-    const baroMeters = typeof s[7] === 'number' ? s[7] : typeof s[13] === 'number' ? s[13] : 610;
-    const altFt = onGround ? LEMD_ELEVATION_FT : Math.round(baroMeters * 3.28084);
-    const agl = onGround ? 0 : Math.max(0, altFt - LEMD_ELEVATION_FT);
+    const defaultMeters = airport.elevationFt * 0.3048;
+    const baroMeters = typeof s[7] === 'number' ? s[7] : typeof s[13] === 'number' ? s[13] : defaultMeters;
+    const altFt = onGround ? airport.elevationFt : Math.round(baroMeters * 3.28084);
+    const agl = onGround ? 0 : Math.max(0, altFt - airport.elevationFt);
     const velocityMs = typeof s[9] === 'number' ? s[9] : 0;
     const heading = typeof s[10] === 'number' ? s[10] : 0;
     const verticalMs = typeof s[11] === 'number' ? s[11] : 0;
-    const { distanceNm, bearingDeg } = haversineNmAndBearing(LEMD_LAT, LEMD_LON, lat, lon);
+    const { distanceNm, bearingDeg } = haversineNmAndBearing(airport.lat, airport.lon, lat, lon);
 
     result.push({
       id: hex || callsign,
@@ -977,6 +1062,7 @@ async function fetchWithOpenFallback(
   order: ActiveProvider[],
   radiusNm: number,
   requestedSource: DataSourceId,
+  airport: ServerAirportSpec,
 ): Promise<{ flights: LiveAircraft[]; provider: ActiveProvider; primaryReason: string | null }> {
   let lastError: unknown = null;
   let primaryReason: string | null = null;
@@ -993,22 +1079,22 @@ async function fetchWithOpenFallback(
 
     try {
       if (provider === 'opensky') {
-        const flights = await fetchFromOpenSky(radiusNm);
+        const flights = await fetchFromOpenSky(radiusNm, airport);
         providerCooldownUntil.delete('opensky');
         return { flights, provider: 'opensky', primaryReason };
       }
       if (provider === 'adsb-lol') {
-        const flights = await fetchFromAdsbLol(radiusNm);
+        const flights = await fetchFromAdsbLol(radiusNm, airport);
         providerCooldownUntil.delete('adsb-lol');
         return { flights, provider: 'adsb-lol', primaryReason };
       }
       if (provider === 'adsb-fi') {
-        const flights = await fetchFromAdsbFi(radiusNm);
+        const flights = await fetchFromAdsbFi(radiusNm, airport);
         providerCooldownUntil.delete('adsb-fi');
         return { flights, provider: 'adsb-fi', primaryReason };
       }
       if (provider === 'airplanes-live') {
-        const flights = await fetchFromAirplanesLive(radiusNm);
+        const flights = await fetchFromAirplanesLive(radiusNm, airport);
         providerCooldownUntil.delete('airplanes-live');
         return { flights, provider: 'airplanes-live', primaryReason };
       }
@@ -1025,8 +1111,12 @@ async function fetchWithOpenFallback(
   // Last-chance retry ignoring cooldowns if everything was in cooldown
   for (const provider of order) {
     try {
-      if (provider === 'adsb-fi') return { flights: await fetchFromAdsbFi(radiusNm), provider: 'adsb-fi', primaryReason };
-      if (provider === 'adsb-lol') return { flights: await fetchFromAdsbLol(radiusNm), provider: 'adsb-lol', primaryReason };
+      if (provider === 'adsb-fi') {
+        return { flights: await fetchFromAdsbFi(radiusNm, airport), provider: 'adsb-fi', primaryReason };
+      }
+      if (provider === 'adsb-lol') {
+        return { flights: await fetchFromAdsbLol(radiusNm, airport), provider: 'adsb-lol', primaryReason };
+      }
     } catch (err) {
       lastError = err;
     }
@@ -1051,23 +1141,28 @@ async function main() {
     res.json(status);
   });
 
-  app.get('/api/weather', async (_req, res) => {
+  app.get('/api/weather', async (req, res) => {
+    const airport = resolveAirportPreset(req.query.icao ?? req.query.airport);
     const now = Date.now();
-    if (weatherCache && weatherCache.expiresAt > now) {
-      res.json(weatherCache.payload);
+    const cached = weatherCache.get(airport.icao);
+    if (cached && cached.expiresAt > now) {
+      res.json(cached.payload);
       return;
     }
 
     try {
-      const response = await fetch('https://aviationweather.gov/api/data/metar?ids=LEMD&format=json', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(5000),
-      });
+      const response = await fetch(
+        `https://aviationweather.gov/api/data/metar?ids=${encodeURIComponent(airport.icao)}&format=json`,
+        {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(5000),
+        },
+      );
       if (!response.ok) throw new Error(`METAR_${response.status}`);
       const rows = (await response.json()) as Array<Record<string, unknown>>;
       const metar = rows[0] || {};
       const payload: AirportWeatherResponse = {
-        icao: 'LEMD',
+        icao: airport.icao,
         rawMetar: metar.rawOb ? String(metar.rawOb) : null,
         tempC: typeof metar.temp === 'number' ? metar.temp : null,
         windDir:
@@ -1082,11 +1177,11 @@ async function main() {
         conditions: metar.wxString ? String(metar.wxString) : null,
         observedAt: metar.reportTime ? String(metar.reportTime) : null,
       };
-      weatherCache = { expiresAt: now + 180_000, payload };
+      weatherCache.set(airport.icao, { expiresAt: now + 180_000, payload });
       res.json(payload);
     } catch {
       res.json({
-        icao: 'LEMD',
+        icao: airport.icao,
         rawMetar: null,
         tempC: null,
         windDir: null,
@@ -1123,6 +1218,7 @@ async function main() {
   });
 
   app.get('/api/flights', async (req, res) => {
+    const airport = resolveAirportPreset(req.query.airport);
     const rawSource = typeof req.query.source === 'string' ? req.query.source : 'auto';
     const source: DataSourceId = VALID_SOURCES.has(rawSource as DataSourceId)
       ? (rawSource as DataSourceId)
@@ -1131,7 +1227,7 @@ async function main() {
     const rawRadius = Number(req.query.radius);
     const radiusNm = Number.isFinite(rawRadius) ? Math.min(60, Math.max(5, Math.round(rawRadius))) : 28;
 
-    const cacheKey = `${source}:${radiusNm}`;
+    const cacheKey = `${airport.icao}:${source}:${radiusNm}`;
     const now = Date.now();
     const cached = flightsCache.get(cacheKey);
     if (cached && cached.expiresAt > now) {
@@ -1155,7 +1251,7 @@ async function main() {
     };
 
     try {
-      const result = await fetchWithOpenFallback(orderBySource[source], radiusNm, source);
+      const result = await fetchWithOpenFallback(orderBySource[source], radiusNm, source, airport);
       flights = result.flights;
       activeProvider = result.provider;
 
@@ -1187,12 +1283,12 @@ async function main() {
       fallbackNotice,
       timestamp: new Date().toISOString(),
       airport: {
-        icao: 'LEMD',
-        iata: 'MAD',
-        name: 'Adolfo Suárez Madrid-Barajas',
-        lat: LEMD_LAT,
-        lon: LEMD_LON,
-        elevationFt: LEMD_ELEVATION_FT,
+        icao: airport.icao,
+        iata: airport.iata,
+        name: airport.name,
+        lat: airport.lat,
+        lon: airport.lon,
+        elevationFt: airport.elevationFt,
       },
     };
 
@@ -1226,7 +1322,7 @@ async function main() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Barajas 3D Radar server listening on http://0.0.0.0:${PORT}`);
+    console.log(`OpenRadar3D server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

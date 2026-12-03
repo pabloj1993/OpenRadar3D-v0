@@ -73,7 +73,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         {/* Header */}
         <section className="space-y-4 border-b border-white/10 pb-8">
           <div className="text-xs text-slate-400">
-            Acerca de Barajas 3D Radar · Cumplimiento legal y atribuciones
+            Acerca de OpenRadar3D · Cumplimiento legal y atribuciones
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white max-w-3xl text-balance">
             Fuentes de datos, licencia ODbL 1.0 y software libre
@@ -215,8 +215,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <p className="text-sm text-slate-300 leading-relaxed max-w-3xl">
-            El código fuente original de Barajas 3D Radar (componentes React, motor 3D de escenas y
-            aeronaves, y servidor Node/Express) se publica bajo la licencia permisiva{' '}
+            El código fuente original de OpenRadar3D (componentes React, motor 3D de escenas y
+            aeronaves, y backends Node/Express y PHP) se publica bajo la licencia permisiva{' '}
             <strong className="font-semibold text-white">MIT License</strong>, permitiendo su uso,
             copia, modificación y distribución manteniendo el aviso de copyright y licencia.
           </p>

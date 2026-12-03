@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import type { AirportSpec } from '../data/airports.ts';
+import { getAirportCameraPresets } from '../data/airports.ts';
 import type { CameraPresetId, GraphicsQuality, LightingMode, LiveAircraft } from '../types/flight.ts';
 import {
   createAircraftInstance,
@@ -11,9 +13,11 @@ import {
   type AircraftInstance,
 } from '../three/aircraftBuilder.ts';
 import { buildBarajasAirport, type AirportSceneHandles } from '../three/airportBuilder.ts';
-import { CAMERA_PRESETS } from '../three/coordinates.ts';
+import { setActiveAirportGeo } from '../three/coordinates.ts';
+import { buildGenericAirport } from '../three/genericAirportBuilder.ts';
 
 interface BarajasViewportProps {
+  airport: AirportSpec;
   flights: LiveAircraft[];
   flightsTimestamp: string | null;
   selectedFlightId: string | null;
@@ -49,6 +53,7 @@ function detectSoftwareWebGL(): boolean {
 }
 
 export function BarajasViewport({
+  airport: activeAirport,
   flights,
   flightsTimestamp,
   selectedFlightId,
@@ -68,6 +73,7 @@ export function BarajasViewport({
   const labelsLayerRef = useRef<HTMLDivElement | null>(null);
   const landmarksLayerRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const lastAirportIcaoRef = useRef<string>(activeAirport.icao);
 
   const stateRef = useRef({
     flights,
@@ -182,6 +188,16 @@ export function BarajasViewport({
       pmremGenerator.dispose();
     }
 
+    if (lastAirportIcaoRef.current !== activeAirport.icao) {
+      const overviewPreset = getAirportCameraPresets(activeAirport)[0];
+      if (overviewPreset) {
+        cameraPoseRef.current.pos.set(...overviewPreset.position);
+        cameraPoseRef.current.target.set(...overviewPreset.target);
+      }
+      cameraTransitionRef.current.active = false;
+      lastAirportIcaoRef.current = activeAirport.icao;
+    }
+
     const camera = new THREE.PerspectiveCamera(46, width / height, 0.75, 9500);
     camera.position.copy(cameraPoseRef.current.pos);
 
@@ -245,11 +261,12 @@ export function BarajasViewport({
         : Math.min(8, hwMaxAnisotropy);
     const maxTexSize = renderer.capabilities.maxTextureSize;
 
-    const airport: AirportSceneHandles = buildBarajasAirport(
-      effectiveAnisotropy,
-      graphicsQuality,
-      maxTexSize,
-    );
+    setActiveAirportGeo(activeAirport.lat, activeAirport.lon, activeAirport.elevationFt);
+
+    const airport: AirportSceneHandles =
+      activeAirport.icao === 'LEMD'
+        ? buildBarajasAirport(effectiveAnisotropy, graphicsQuality, maxTexSize)
+        : buildGenericAirport(activeAirport, effectiveAnisotropy, graphicsQuality, maxTexSize);
     scene.add(airport.root);
 
     const aircraftGroup = new THREE.Group();
@@ -381,6 +398,7 @@ export function BarajasViewport({
     applyLighting(stateRef.current.lightingMode);
 
     const syncFlights = (incoming: LiveAircraft[], _timestamp: string | null) => {
+      setActiveAirportGeo(activeAirport.lat, activeAirport.lon, activeAirport.elevationFt);
       const fetchAgeSec = 0.25;
 
       const incomingIds = new Set(incoming.map((f) => f.id));
@@ -730,7 +748,7 @@ export function BarajasViewport({
         container.removeChild(canvas);
       }
     };
-  }, [graphicsQuality]);
+  }, [graphicsQuality, activeAirport.icao]);
 
   useEffect(() => {
     syncFlightsRef.current?.(flights, flightsTimestamp);
@@ -742,12 +760,12 @@ export function BarajasViewport({
 
   useEffect(() => {
     if (!cameraCommand) return;
-    const preset = CAMERA_PRESETS.find((p) => p.id === cameraCommand.presetId);
+    const preset = getAirportCameraPresets(activeAirport).find((p) => p.id === cameraCommand.presetId);
     if (!preset) return;
     cameraTransitionRef.current.pos.set(...preset.position);
     cameraTransitionRef.current.target.set(...preset.target);
     cameraTransitionRef.current.active = true;
-  }, [cameraCommand]);
+  }, [cameraCommand, activeAirport]);
 
   useEffect(() => {
     if (!focusFlightSeq || !selectedFlightId) return;
@@ -770,7 +788,7 @@ export function BarajasViewport({
             Contexto WebGL suspendido
           </h2>
           <p className="text-sm text-slate-400">
-            El navegador suspendió temporalmente la aceleración gráfica 3D para Madrid-Barajas.
+            El navegador suspendió temporalmente la aceleración gráfica 3D para {activeAirport.shortName}.
           </p>
           <button
             type="button"

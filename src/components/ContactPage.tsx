@@ -25,11 +25,11 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
     const cleanName = senderName.trim() || 'Colaborador';
     const cleanBody =
       message.trim() || 'Escribe aquí los detalles de tu consulta o propuesta de mejora.';
-    return `Proyecto: Barajas 3D Radar (LEMD)\nCategoría: ${topicLabels[topic]}\nRemitente: ${cleanName}\n\n${cleanBody}`;
+    return `Proyecto: OpenRadar3D (openradar3d.com)\nCategoría: ${topicLabels[topic]}\nRemitente: ${cleanName}\n\n${cleanBody}`;
   }, [topic, senderName, message]);
 
   const mailtoHref = useMemo(() => {
-    const subject = `[Barajas 3D Radar] ${topicLabels[topic]}`;
+    const subject = `[OpenRadar3D] ${topicLabels[topic]}`;
     return `mailto:${MAINTAINER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(formattedMessage)}`;
   }, [topic, formattedMessage]);
 

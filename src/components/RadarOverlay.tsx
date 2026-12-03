@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronUp,
   Compass,
   Crosshair,
   Eye,
   EyeOff,
+  Globe,
   List,
   Moon,
   Plane,
@@ -19,6 +21,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import { AIRPORTS, getAirportCameraPresets, type AirportSpec } from '../data/airports.ts';
 import type {
   ActiveProvider,
   AirportWeatherResponse,
@@ -31,9 +34,10 @@ import type {
   LiveAircraft,
   SourcesStatusResponse,
 } from '../types/flight.ts';
-import { CAMERA_PRESETS } from '../three/coordinates.ts';
 
 interface RadarOverlayProps {
+  airport: AirportSpec;
+  onSelectAirport: (airport: AirportSpec) => void;
   flights: LiveAircraft[];
   selectedFlight: LiveAircraft | null;
   flightDetails: FlightDetailsResponse | null;
@@ -75,6 +79,8 @@ const PROVIDER_LABELS: Record<ActiveProvider, string> = {
 };
 
 export function RadarOverlay({
+  airport,
+  onSelectAirport,
   flights,
   selectedFlight,
   flightDetails,
@@ -105,12 +111,15 @@ export function RadarOverlay({
   activePreset,
   onSelectPreset,
   onFocusSelected,
-  onNavigate,
+  onNavigate: _onNavigate,
 }: RadarOverlayProps) {
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [flightListOpen, setFlightListOpen] = useState(false);
+  const [airportMenuOpen, setAirportMenuOpen] = useState(false);
+  const [airportSearch, setAirportSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'air' | 'ground'>('all');
+  const airportMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -123,11 +132,41 @@ export function RadarOverlay({
       }
       if (e.key.toLowerCase() === 'h') {
         setDockCollapsed((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setAirportMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (!airportMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (airportMenuRef.current && !airportMenuRef.current.contains(e.target as Node)) {
+        setAirportMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [airportMenuOpen]);
+
+  const cameraPresets = useMemo(() => getAirportCameraPresets(airport), [airport]);
+
+  const filteredAirports = useMemo(() => {
+    const q = airportSearch.trim().toLowerCase();
+    if (!q) return AIRPORTS;
+    return AIRPORTS.filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        a.shortName.toLowerCase().includes(q) ||
+        a.city.toLowerCase().includes(q) ||
+        a.country.toLowerCase().includes(q) ||
+        a.icao.toLowerCase().includes(q) ||
+        a.iata.toLowerCase().includes(q) ||
+        a.subdomain.toLowerCase().includes(q),
+    );
+  }, [airportSearch]);
 
   const filteredFlights = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -187,118 +226,135 @@ export function RadarOverlay({
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between">
-      {/* Top Row: Minimal Airport Header (Top-Left) + Rich Flight Side Panel (Top-Right) */}
+      {/* Top Row: Compact Airport Header + Airport Selector (Top-Left) + Flight Side Panel (Top-Right) */}
       <div className="flex items-start justify-between gap-4 p-4 sm:p-5">
-        <div className="pointer-events-auto max-w-xl rounded-xl border border-white/10 bg-[#0B101B]/92 px-4 py-3 shadow-xl">
-          <div className="flex items-center gap-3">
-            <h1 className="font-display text-base sm:text-lg font-semibold tracking-tight text-white whitespace-nowrap">
-              Aeropuerto Adolfo Suárez Madrid-Barajas
-            </h1>
-            <span className="font-mono-tabular text-xs font-medium text-sky-400 whitespace-nowrap">
-              LEMD / MAD
-            </span>
-          </div>
-
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-300">
-            <span className="font-mono-tabular text-slate-200">{flights.length} aeronaves</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>{airborneCount} en vuelo</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>{groundCount} en tierra</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span className="text-sky-300">{PROVIDER_LABELS[activeProvider]}</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span className="font-mono-tabular text-slate-400">{formattedTime}</span>
-          </div>
-
-          {(windText || weather?.tempC !== null || fallbackNotice || errorMessage) && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-1.5 text-[11px] text-slate-400">
-              {weather && (windText || weather.tempC !== null) && (
-                <span className="font-mono-tabular text-slate-300">
-                  METAR{windText ? ` · Viento ${windText}` : ''}
-                  {weather.tempC !== null ? ` · ${weather.tempC}°C` : ''}
-                  {weather.qnhHpa !== null ? ` · QNH ${Math.round(weather.qnhHpa)} hPa` : ''}
+        <div ref={airportMenuRef} className="pointer-events-auto relative max-w-xl">
+          <div className="rounded-xl border border-white/10 bg-[#0B101B]/92 px-3.5 py-2.5 shadow-xl">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h1 className="font-display text-sm sm:text-base font-semibold tracking-tight text-white truncate">
+                  {airport.name}
+                </h1>
+                <span className="font-mono-tabular text-xs font-medium text-sky-400 whitespace-nowrap shrink-0">
+                  {airport.icao} / {airport.iata}
                 </span>
-              )}
-              {fallbackNotice && <span className="text-amber-300">{fallbackNotice}</span>}
-              {errorMessage && <span className="text-rose-400">{errorMessage}</span>}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAirportMenuOpen((v) => !v)}
+                aria-expanded={airportMenuOpen}
+                aria-label="Seleccionar otro aeropuerto"
+                className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Globe className="h-3.5 w-3.5 text-sky-400" />
+                <span>Aeropuertos</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                    airportMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-300">
+              <span className="font-mono-tabular text-slate-200">{flights.length} aeronaves</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>{airborneCount} en vuelo</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>{groundCount} en tierra</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span className="text-sky-300">{PROVIDER_LABELS[activeProvider]}</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span className="font-mono-tabular text-slate-400">{formattedTime}</span>
+            </div>
+
+            {(windText || weather?.tempC !== null || fallbackNotice || errorMessage) && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-1.5 text-[11px] text-slate-400">
+                {weather && (windText || weather.tempC !== null) && (
+                  <span className="font-mono-tabular text-slate-300">
+                    METAR{windText ? ` · Viento ${windText}` : ''}
+                    {weather.tempC !== null ? ` · ${weather.tempC}°C` : ''}
+                    {weather.qnhHpa !== null ? ` · QNH ${Math.round(weather.qnhHpa)} hPa` : ''}
+                  </span>
+                )}
+                {fallbackNotice && <span className="text-amber-300">{fallbackNotice}</span>}
+                {errorMessage && <span className="text-rose-400">{errorMessage}</span>}
+              </div>
+            )}
+          </div>
+
+          {airportMenuOpen && (
+            <div className="mt-2 w-full sm:w-[440px] rounded-xl border border-white/15 bg-[#0B101B]/98 p-3 shadow-2xl">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={airportSearch}
+                    onChange={(e) => setAirportSearch(e.target.value)}
+                    placeholder="Buscar aeropuerto, ciudad, OACI o IATA..."
+                    className="w-full rounded-lg border border-white/10 bg-[#070B12] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAirportMenuOpen(false)}
+                  aria-label="Cerrar selector de aeropuertos"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="radar-scroll mt-2 max-h-72 overflow-y-auto divide-y divide-white/5">
+                {filteredAirports.length === 0 ? (
+                  <div className="py-5 text-center text-xs text-slate-400">
+                    No hay aeropuertos que coincidan con «{airportSearch}».
+                  </div>
+                ) : (
+                  filteredAirports.map((item) => {
+                    const isCurrent = item.icao === airport.icao;
+                    return (
+                      <button
+                        key={item.icao}
+                        type="button"
+                        onClick={() => {
+                          onSelectAirport(item);
+                          setAirportMenuOpen(false);
+                          setAirportSearch('');
+                        }}
+                        className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 text-left transition-colors rounded-lg cursor-pointer ${
+                          isCurrent ? 'bg-sky-500/20 text-white' : 'hover:bg-white/5 text-slate-200'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono-tabular text-xs font-semibold text-sky-400">
+                              {item.icao}/{item.iata}
+                            </span>
+                            <span className="text-xs font-medium text-white truncate">
+                              {item.shortName}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-slate-400 truncate">
+                            {item.city}, {item.country} · {item.subdomain}.openradar3d.com
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[11px] text-slate-400">
+                            {item.sceneType === 'full-3d' ? '3D completo' : `${item.runways.length} pistas 3D`}
+                          </span>
+                          {isCurrent && <Check className="h-3.5 w-3.5 text-sky-400" />}
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
             </div>
           )}
-
-          {/* Mandatory ODbL 1.0 & Open Source Attribution Line */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-white/10 pt-1.5 text-[11px] text-slate-400">
-            {activeProvider === 'adsb-lol' ? (
-              <span>
-                Contiene información de{' '}
-                <a
-                  href="https://www.adsb.lol/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
-                >
-                  adsb.lol
-                </a>{' '}
-                bajo licencia{' '}
-                <a
-                  href="https://opendatacommons.org/licenses/odbl/1-0/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
-                >
-                  ODbL 1.0
-                </a>
-              </span>
-            ) : activeProvider === 'opensky' ? (
-              <span>
-                Datos de{' '}
-                <a
-                  href="https://opensky-network.org/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
-                >
-                  The OpenSky Network
-                </a>{' '}
-                (uso no comercial)
-              </span>
-            ) : activeProvider === 'adsb-fi' ? (
-              <span>
-                Datos de{' '}
-                <a
-                  href="https://adsb.fi/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
-                >
-                  adsb.fi Open Data
-                </a>{' '}
-                (uso no comercial)
-              </span>
-            ) : (
-              <span>
-                Datos de{' '}
-                <a
-                  href="https://airplanes.live/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
-                >
-                  airplanes.live
-                </a>{' '}
-                (uso comunitario)
-              </span>
-            )}
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>Base © OpenStreetMap (ODbL 1.0)</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('about')}
-              className="text-slate-300 hover:text-white underline underline-offset-2 cursor-pointer"
-            >
-              About y licencias
-            </button>
-          </div>
         </div>
 
         {/* Rich Side Panel for Selected Flight */}
@@ -509,7 +565,7 @@ export function RadarOverlay({
                 )}
 
                 <div>
-                  <div className="text-slate-400">Distancia a LEMD</div>
+                  <div className="text-slate-400">Distancia a {airport.icao}</div>
                   <div className="mt-0.5 font-mono-tabular text-xs font-medium text-slate-200">
                     {selectedFlight.distanceNm} NM · Marcación {selectedFlight.bearingDeg}°
                   </div>
@@ -713,7 +769,7 @@ export function RadarOverlay({
 
             <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#070B12] p-0.5 border border-white/10">
               <Compass className="ml-1.5 mr-0.5 h-3.5 w-3.5 text-slate-400 shrink-0" />
-              {CAMERA_PRESETS.map((preset) => (
+              {cameraPresets.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"

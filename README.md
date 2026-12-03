@@ -1,8 +1,8 @@
-# Barajas 3D Radar (LEMD / MAD)
+# OpenRadar3D
 
-Visualizador tridimensional de código abierto en tiempo real del **Aeropuerto Adolfo Suárez Madrid-Barajas (LEMD / MAD)** construido con **React**, **TypeScript**, **Three.js** y **Express**.
+Visualizador tridimensional de código abierto en tiempo real de tráfico aéreo y aeropuertos ([openradar3d.com](https://openradar3d.com)), construido con **React**, **TypeScript**, **Three.js** y **Express** (con soporte PHP para OVH en la rama `feat/ovh-php`).
 
-Incluye navegación por cuatro secciones principales (**Radar 3D**, **Proyecto**, **About** y **Contacto**), integración únicamente con **fuentes de datos abiertas** (sin proveedores comerciales de pago) y cumplimiento explícito de la licencia **ODbL 1.0**.
+Comienza con el gemelo digital del **Aeropuerto Adolfo Suárez Madrid-Barajas (LEMD / MAD)** y está diseñado de forma modular para escalar a más aeropuertos, países, rutas aéreas y vista en modo cabina, utilizando únicamente **fuentes de datos abiertas** y cumplimiento explícito de la licencia **ODbL 1.0**.
 
 ---
 
@@ -59,6 +59,9 @@ npm run lint
 # Compilación de producción
 npm run build
 ```
+
+### Despliegue en OVH (Alojamiento Web compartido con PHP)
+En la rama `feat/ovh-php`, `npm run build` copia automáticamente el backend PHP y las reglas `.htaccess` dentro de `dist/` para subirlo directamente por FTP a OVH sin Node.js. Consulta [`DEPLOY_OVH.md`](./DEPLOY_OVH.md).
 
 ---
 

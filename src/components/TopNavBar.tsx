@@ -31,7 +31,7 @@ export function TopNavBar({ activePage, onNavigate }: TopNavBarProps) {
           onClick={() => handleSelect('radar')}
           className="font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-sky-300 transition-colors cursor-pointer"
         >
-          Barajas 3D Radar
+          OpenRadar3D
         </button>
 
         {/* Zone 2: Concise single-line navigation links */}

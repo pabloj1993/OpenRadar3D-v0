@@ -20,14 +20,16 @@ export function ProjectPage({ sourcesStatus, onNavigate }: ProjectPageProps) {
           </div>
 
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white max-w-3xl text-balance">
-            Gemelo digital 3D y radar de tráfico aéreo abierto para Madrid-Barajas
+            OpenRadar3D: gemelo digital 3D y radar aéreo de código abierto
           </h1>
 
           <p className="text-base leading-relaxed text-slate-300 max-w-3xl">
-            Barajas 3D Radar es una aplicación web de código abierto diseñada para observar en tiempo
-            real las operaciones aéreas y en superficie del aeropuerto Adolfo Suárez Madrid-Barajas.
-            Combina un escenario tridimensional detallado del aeródromo con fuentes públicas de
-            telemetría ADS-B y la API de The OpenSky Network, sin depender de proveedores de pago.
+            OpenRadar3D (openradar3d.com) es una aplicación web de código abierto diseñada para
+            observar en tiempo real las operaciones aéreas y en superficie con una arquitectura
+            modular preparada para crecer a nuevos aeropuertos, países, rutas aéreas y vista en
+            modo cabina, comenzando por el Aeropuerto Adolfo Suárez Madrid-Barajas (LEMD / MAD).
+            Combina escenarios 3D detallados con fuentes públicas ADS-B y la API de The OpenSky
+            Network, sin depender de proveedores de pago.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">

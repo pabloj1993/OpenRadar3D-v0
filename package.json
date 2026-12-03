@@ -1,9 +1,9 @@
 {
-  "name": "barajas-3d-radar",
+  "name": "openradar3d",
   "private": false,
   "version": "1.0.0",
   "license": "MIT",
-  "description": "Visualizador 3D en tiempo real de código abierto del Aeropuerto Adolfo Suárez Madrid-Barajas (LEMD) con fuentes ADS-B abiertas (adsb.lol ODbL 1.0, OpenSky Network, adsb.fi, airplanes.live).",
+  "description": "OpenRadar3D — Visualizador 3D de código abierto de tráfico aéreo y aeropuertos en tiempo real (adsb.lol ODbL 1.0, OpenSky Network, adsb.fi, airplanes.live).",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
