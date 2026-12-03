@@ -1,0 +1,6 @@
+{
+  "name": "Barajas 3D Radar",
+  "description": "Visualizador 3D de código abierto del Aeropuerto Adolfo Suárez Madrid-Barajas (LEMD) con tráfico aéreo en vivo mediante adsb.lol (ODbL 1.0), OpenSky Network, adsb.fi y airplanes.live.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
