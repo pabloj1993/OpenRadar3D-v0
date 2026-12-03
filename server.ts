@@ -15,6 +15,7 @@ import type {
   LiveAircraft,
   SourcesStatusResponse,
 } from './src/types/flight.ts';
+import { DEFAULT_AIRPORT, findAirportByCode } from './src/data/airportsCatalog.ts';
 
 dotenv.config();
 
@@ -30,75 +31,20 @@ interface ServerAirportSpec {
   elevationFt: number;
 }
 
-const AIRPORT_PRESETS: Record<string, ServerAirportSpec> = {
-  LEMD: {
-    icao: 'LEMD',
-    iata: 'MAD',
-    name: 'Adolfo Suárez Madrid-Barajas',
-    lat: 40.488,
-    lon: -3.567,
-    elevationFt: 2001,
-  },
-  LEBL: {
-    icao: 'LEBL',
-    iata: 'BCN',
-    name: 'Josep Tarradellas Barcelona-El Prat',
-    lat: 41.2974,
-    lon: 2.0833,
-    elevationFt: 14,
-  },
-  LEPA: {
-    icao: 'LEPA',
-    iata: 'PMI',
-    name: 'Palma de Mallorca',
-    lat: 39.5517,
-    lon: 2.7388,
-    elevationFt: 27,
-  },
-  LEMG: {
-    icao: 'LEMG',
-    iata: 'AGP',
-    name: 'Málaga-Costa del Sol',
-    lat: 36.6749,
-    lon: -4.4991,
-    elevationFt: 52,
-  },
-  EGLL: {
-    icao: 'EGLL',
-    iata: 'LHR',
-    name: 'London Heathrow',
-    lat: 51.47,
-    lon: -0.4543,
-    elevationFt: 83,
-  },
-  LFPG: {
-    icao: 'LFPG',
-    iata: 'CDG',
-    name: 'Paris Charles de Gaulle',
-    lat: 49.0097,
-    lon: 2.5479,
-    elevationFt: 392,
-  },
-  KJFK: {
-    icao: 'KJFK',
-    iata: 'JFK',
-    name: 'John F. Kennedy International',
-    lat: 40.6413,
-    lon: -73.7781,
-    elevationFt: 13,
-  },
-};
-
 function resolveAirportPreset(rawCode: unknown): ServerAirportSpec {
-  if (typeof rawCode === 'string') {
-    const clean = rawCode.trim().toUpperCase();
-    if (/^[A-Z0-9]{3,4}$/.test(clean)) {
-      if (AIRPORT_PRESETS[clean]) return AIRPORT_PRESETS[clean];
-      const byIata = Object.values(AIRPORT_PRESETS).find((a) => a.iata === clean);
-      if (byIata) return byIata;
-    }
-  }
-  return AIRPORT_PRESETS.LEMD;
+  const matched =
+    typeof rawCode === 'string' && /^[A-Za-z0-9]{3,4}$/.test(rawCode.trim())
+      ? findAirportByCode(rawCode.trim())
+      : undefined;
+  const target = matched ?? DEFAULT_AIRPORT;
+  return {
+    icao: target.icao,
+    iata: target.iata,
+    name: target.name,
+    lat: target.lat,
+    lon: target.lon,
+    elevationFt: target.elevationFt,
+  };
 }
 
 const PORT = Number(process.env.PORT) || 3000;

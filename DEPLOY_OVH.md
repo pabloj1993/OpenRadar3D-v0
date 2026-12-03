@@ -24,6 +24,7 @@ Vite generará la carpeta `dist/` incluyendo automáticamente:
 - `dist/index.html` y `dist/assets/*` (aplicación 3D compilada)
 - `dist/.htaccess` (enrutado SPA y redirección interna de `/api/*` hacia PHP)
 - `dist/api/index.php` (proxy + caché en disco + fuentes `adsb.lol`, `OpenSky`, `adsb.fi`, `airplanes.live`, `ADSBdb`, `HexDB` y `METAR`)
+- `dist/api/airports.json` (catálogo sincronizado con los 83 aeropuertos de España, Europa y EE. UU.)
 - `dist/api/config.example.php` (plantilla de credenciales de OpenSky)
 - `dist/api/.htaccess` y `dist/api/cache/.htaccess` (protección contra lectura pública de claves y caché)
 

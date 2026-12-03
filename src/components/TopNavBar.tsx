@@ -25,13 +25,19 @@ export function TopNavBar({ activePage, onNavigate }: TopNavBarProps) {
   return (
     <header className="relative z-40 shrink-0 border-b border-white/10 bg-[#090D16]/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6">
-        {/* Zone 1: Single-element Brand Wordmark */}
+        {/* Zone 1: Brand Wordmark + BETA indicator */}
         <button
           type="button"
           onClick={() => handleSelect('radar')}
-          className="font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-sky-300 transition-colors cursor-pointer"
+          className="flex items-center gap-2 whitespace-nowrap shrink-0 group cursor-pointer"
+          title="OpenRadar3D (versión Beta en desarrollo)"
         >
-          OpenRadar3D
+          <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition-colors">
+            OpenRadar3D
+          </span>
+          <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white leading-none">
+            BETA
+          </span>
         </button>
 
         {/* Zone 2: Concise single-line navigation links */}

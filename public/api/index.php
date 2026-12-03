@@ -7,81 +7,53 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('X-Content-Type-Options: nosniff');
 
-const AIRPORT_PRESETS = [
-    'LEMD' => [
-        'icao' => 'LEMD',
-        'iata' => 'MAD',
-        'name' => 'Adolfo Suárez Madrid-Barajas',
-        'lat' => 40.488,
-        'lon' => -3.567,
-        'elevationFt' => 2001,
-    ],
-    'LEBL' => [
-        'icao' => 'LEBL',
-        'iata' => 'BCN',
-        'name' => 'Josep Tarradellas Barcelona-El Prat',
-        'lat' => 41.2974,
-        'lon' => 2.0833,
-        'elevationFt' => 14,
-    ],
-    'LEPA' => [
-        'icao' => 'LEPA',
-        'iata' => 'PMI',
-        'name' => 'Palma de Mallorca',
-        'lat' => 39.5517,
-        'lon' => 2.7388,
-        'elevationFt' => 27,
-    ],
-    'LEMG' => [
-        'icao' => 'LEMG',
-        'iata' => 'AGP',
-        'name' => 'Málaga-Costa del Sol',
-        'lat' => 36.6749,
-        'lon' => -4.4991,
-        'elevationFt' => 52,
-    ],
-    'EGLL' => [
-        'icao' => 'EGLL',
-        'iata' => 'LHR',
-        'name' => 'London Heathrow',
-        'lat' => 51.47,
-        'lon' => -0.4543,
-        'elevationFt' => 83,
-    ],
-    'LFPG' => [
-        'icao' => 'LFPG',
-        'iata' => 'CDG',
-        'name' => 'Paris Charles de Gaulle',
-        'lat' => 49.0097,
-        'lon' => 2.5479,
-        'elevationFt' => 392,
-    ],
-    'KJFK' => [
-        'icao' => 'KJFK',
-        'iata' => 'JFK',
-        'name' => 'John F. Kennedy International',
-        'lat' => 40.6413,
-        'lon' => -73.7781,
-        'elevationFt' => 13,
-    ],
+const DEFAULT_AIRPORT_PRESET = [
+    'icao' => 'LEMD',
+    'iata' => 'MAD',
+    'name' => 'Adolfo Suárez Madrid-Barajas',
+    'lat' => 40.488,
+    'lon' => -3.567,
+    'elevationFt' => 2001,
 ];
+
+function get_airport_presets(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $catalogPath = __DIR__ . '/airports.json';
+    if (is_file($catalogPath)) {
+        $raw = @file_get_contents($catalogPath);
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded) && !empty($decoded)) {
+                $cache = $decoded;
+                return $cache;
+            }
+        }
+    }
+    $cache = ['LEMD' => DEFAULT_AIRPORT_PRESET];
+    return $cache;
+}
 
 function resolve_airport_preset(?string $rawCode): array
 {
+    $presets = get_airport_presets();
     if ($rawCode !== null) {
         $clean = strtoupper(trim($rawCode));
         if (preg_match('/^[A-Z0-9]{3,4}$/', $clean) === 1) {
-            if (isset(AIRPORT_PRESETS[$clean])) {
-                return AIRPORT_PRESETS[$clean];
+            if (isset($presets[$clean]) && is_array($presets[$clean])) {
+                return $presets[$clean];
             }
-            foreach (AIRPORT_PRESETS as $preset) {
-                if ($preset['iata'] === $clean) {
+            foreach ($presets as $preset) {
+                if (is_array($preset) && (($preset['iata'] ?? '') === $clean)) {
                     return $preset;
                 }
             }
         }
     }
-    return AIRPORT_PRESETS['LEMD'];
+    return $presets['LEMD'] ?? DEFAULT_AIRPORT_PRESET;
 }
 
 function send_json(int $status, array $payload): void

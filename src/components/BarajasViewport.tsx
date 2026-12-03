@@ -15,6 +15,7 @@ import {
 import { buildBarajasAirport, type AirportSceneHandles } from '../three/airportBuilder.ts';
 import { setActiveAirportGeo } from '../three/coordinates.ts';
 import { buildGenericAirport } from '../three/genericAirportBuilder.ts';
+import { buildSpanishAirport } from '../three/spanishAirportBuilder.ts';
 
 interface BarajasViewportProps {
   airport: AirportSpec;
@@ -266,7 +267,9 @@ export function BarajasViewport({
     const airport: AirportSceneHandles =
       activeAirport.icao === 'LEMD'
         ? buildBarajasAirport(effectiveAnisotropy, graphicsQuality, maxTexSize)
-        : buildGenericAirport(activeAirport, effectiveAnisotropy, graphicsQuality, maxTexSize);
+        : activeAirport.sceneType === 'detailed-es-3d'
+          ? buildSpanishAirport(activeAirport, effectiveAnisotropy, graphicsQuality, maxTexSize)
+          : buildGenericAirport(activeAirport, effectiveAnisotropy, graphicsQuality, maxTexSize);
     scene.add(airport.root);
 
     const aircraftGroup = new THREE.Group();

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Compass,
   Crosshair,
@@ -21,7 +22,15 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { AIRPORTS, getAirportCameraPresets, type AirportSpec } from '../data/airports.ts';
+import {
+  AIRPORTS,
+  CONTINENTS,
+  getAirportCameraPresets,
+  getAirportsByCountry,
+  getCountriesByContinent,
+  type AirportSpec,
+  type ContinentId,
+} from '../data/airports.ts';
 import type {
   ActiveProvider,
   AirportWeatherResponse,
@@ -117,6 +126,8 @@ export function RadarOverlay({
   const [flightListOpen, setFlightListOpen] = useState(false);
   const [airportMenuOpen, setAirportMenuOpen] = useState(false);
   const [airportSearch, setAirportSearch] = useState('');
+  const [selectedContinent, setSelectedContinent] = useState<ContinentId | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'air' | 'ground'>('all');
   const airportMenuRef = useRef<HTMLDivElement | null>(null);
@@ -155,18 +166,48 @@ export function RadarOverlay({
 
   const filteredAirports = useMemo(() => {
     const q = airportSearch.trim().toLowerCase();
-    if (!q) return AIRPORTS;
+    if (!q) return [];
     return AIRPORTS.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||
         a.shortName.toLowerCase().includes(q) ||
         a.city.toLowerCase().includes(q) ||
         a.country.toLowerCase().includes(q) ||
+        a.continent.toLowerCase().includes(q) ||
         a.icao.toLowerCase().includes(q) ||
         a.iata.toLowerCase().includes(q) ||
         a.subdomain.toLowerCase().includes(q),
     );
   }, [airportSearch]);
+
+  const continentSummaries = useMemo(
+    () =>
+      CONTINENTS.map((cont) => {
+        const countries = getCountriesByContinent(cont);
+        const airportCount = AIRPORTS.filter((a) => a.continent === cont).length;
+        return { continent: cont, countryCount: countries.length, airportCount };
+      }),
+    [],
+  );
+
+  const countrySummaries = useMemo(() => {
+    if (!selectedContinent) return [];
+    return getCountriesByContinent(selectedContinent).map((country) => ({
+      country,
+      airportCount: getAirportsByCountry(selectedContinent, country).length,
+    }));
+  }, [selectedContinent]);
+
+  const airportsInSelectedCountry = useMemo(() => {
+    if (!selectedContinent || !selectedCountry) return [];
+    return getAirportsByCountry(selectedContinent, selectedCountry);
+  }, [selectedContinent, selectedCountry]);
+
+  const getSceneBadgeLabel = (item: AirportSpec): string => {
+    if (item.sceneType === 'full-3d') return '3D completo';
+    if (item.sceneType === 'detailed-es-3d') return '3D detallado';
+    return item.runways.length === 1 ? '1 pista 3D' : `${item.runways.length} pistas 3D`;
+  };
 
   const filteredFlights = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -242,7 +283,17 @@ export function RadarOverlay({
 
               <button
                 type="button"
-                onClick={() => setAirportMenuOpen((v) => !v)}
+                onClick={() => {
+                  setAirportMenuOpen((prev) => {
+                    const next = !prev;
+                    if (next) {
+                      setSelectedContinent(null);
+                      setSelectedCountry(null);
+                      setAirportSearch('');
+                    }
+                    return next;
+                  });
+                }}
                 aria-expanded={airportMenuOpen}
                 aria-label="Seleccionar otro aeropuerto"
                 className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -293,7 +344,7 @@ export function RadarOverlay({
                     type="text"
                     value={airportSearch}
                     onChange={(e) => setAirportSearch(e.target.value)}
-                    placeholder="Buscar aeropuerto, ciudad, OACI o IATA..."
+                    placeholder="Buscar aeropuerto, país, OACI o IATA..."
                     className="w-full rounded-lg border border-white/10 bg-[#070B12] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
                   />
                 </div>
@@ -307,13 +358,167 @@ export function RadarOverlay({
                 </button>
               </div>
 
-              <div className="radar-scroll mt-2 max-h-72 overflow-y-auto divide-y divide-white/5">
-                {filteredAirports.length === 0 ? (
-                  <div className="py-5 text-center text-xs text-slate-400">
-                    No hay aeropuertos que coincidan con «{airportSearch}».
+              {airportSearch.trim() === '' && (
+                <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
+                  <div className="flex items-center gap-1 min-w-0 truncate">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedContinent(null);
+                        setSelectedCountry(null);
+                      }}
+                      className={`transition-colors cursor-pointer ${
+                        selectedContinent === null
+                          ? 'font-semibold text-sky-400'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Continentes
+                    </button>
+                    {selectedContinent && (
+                      <>
+                        <ChevronRight className="h-3 w-3 text-slate-600 shrink-0" />
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCountry(null)}
+                          className={`transition-colors cursor-pointer ${
+                            selectedCountry === null
+                              ? 'font-semibold text-sky-400'
+                              : 'text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {selectedContinent}
+                        </button>
+                      </>
+                    )}
+                    {selectedCountry && (
+                      <>
+                        <ChevronRight className="h-3 w-3 text-slate-600 shrink-0" />
+                        <span className="font-semibold text-sky-400 truncate">
+                          {selectedCountry}
+                        </span>
+                      </>
+                    )}
                   </div>
+                  <span className="text-[10px] text-slate-500 whitespace-nowrap shrink-0">
+                    {selectedContinent === null
+                      ? 'Paso 1 · Continente'
+                      : selectedCountry === null
+                        ? 'Paso 2 · País'
+                        : 'Paso 3 · Aeropuerto'}
+                  </span>
+                </div>
+              )}
+
+              <div className="radar-scroll mt-2 max-h-72 overflow-y-auto divide-y divide-white/5">
+                {airportSearch.trim() !== '' ? (
+                  filteredAirports.length === 0 ? (
+                    <div className="py-5 text-center text-xs text-slate-400">
+                      No hay aeropuertos que coincidan con «{airportSearch}».
+                    </div>
+                  ) : (
+                    filteredAirports.map((item) => {
+                      const isCurrent = item.icao === airport.icao;
+                      return (
+                        <button
+                          key={item.icao}
+                          type="button"
+                          onClick={() => {
+                            onSelectAirport(item);
+                            setAirportMenuOpen(false);
+                            setAirportSearch('');
+                            setSelectedContinent(null);
+                            setSelectedCountry(null);
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 text-left transition-colors rounded-lg cursor-pointer ${
+                            isCurrent ? 'bg-sky-500/20 text-white' : 'hover:bg-white/5 text-slate-200'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono-tabular text-xs font-semibold text-sky-400">
+                                {item.icao}/{item.iata}
+                              </span>
+                              <span className="text-xs font-medium text-white truncate">
+                                {item.shortName}
+                              </span>
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-slate-400 truncate">
+                              {item.city}, {item.country} · {item.subdomain}.openradar3d.com
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-[11px] text-slate-400">
+                              {getSceneBadgeLabel(item)}
+                            </span>
+                            {isCurrent && <Check className="h-3.5 w-3.5 text-sky-400" />}
+                          </div>
+                        </button>
+                      );
+                    })
+                  )
+                ) : selectedContinent === null ? (
+                  continentSummaries.map(({ continent, countryCount, airportCount }) => {
+                    const hasActive = airport.continent === continent;
+                    return (
+                      <button
+                        key={continent}
+                        type="button"
+                        onClick={() => {
+                          setSelectedContinent(continent);
+                          setSelectedCountry(null);
+                        }}
+                        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors rounded-lg hover:bg-white/5 text-slate-200 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-white">{continent}</span>
+                            {hasActive && (
+                              <span className="text-[10px] font-medium text-sky-400">
+                                Actual: {airport.iata}
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-slate-400">
+                            {countryCount} {countryCount === 1 ? 'país' : 'países'} · {airportCount}{' '}
+                            {airportCount === 1 ? 'aeropuerto' : 'aeropuertos'}
+                          </div>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
+                      </button>
+                    );
+                  })
+                ) : selectedCountry === null ? (
+                  countrySummaries.map(({ country, airportCount }) => {
+                    const hasActive =
+                      airport.continent === selectedContinent && airport.country === country;
+                    return (
+                      <button
+                        key={country}
+                        type="button"
+                        onClick={() => setSelectedCountry(country)}
+                        className="w-full flex items-center justify-between gap-3 px-3 py-2 text-left transition-colors rounded-lg hover:bg-white/5 text-slate-200 cursor-pointer"
+                      >
+                        <div className="min-w-0 flex items-center gap-2">
+                          <span className="text-xs font-medium text-white truncate">{country}</span>
+                          {hasActive && (
+                            <span className="text-[10px] font-medium text-sky-400 shrink-0">
+                              {airport.iata}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[11px] text-slate-400">
+                            {airportCount} {airportCount === 1 ? 'aeropuerto' : 'aeropuertos'}
+                          </span>
+                          <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                        </div>
+                      </button>
+                    );
+                  })
                 ) : (
-                  filteredAirports.map((item) => {
+                  airportsInSelectedCountry.map((item) => {
                     const isCurrent = item.icao === airport.icao;
                     return (
                       <button
@@ -323,6 +528,8 @@ export function RadarOverlay({
                           onSelectAirport(item);
                           setAirportMenuOpen(false);
                           setAirportSearch('');
+                          setSelectedContinent(null);
+                          setSelectedCountry(null);
                         }}
                         className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 text-left transition-colors rounded-lg cursor-pointer ${
                           isCurrent ? 'bg-sky-500/20 text-white' : 'hover:bg-white/5 text-slate-200'
@@ -338,13 +545,13 @@ export function RadarOverlay({
                             </span>
                           </div>
                           <div className="mt-0.5 text-[11px] text-slate-400 truncate">
-                            {item.city}, {item.country} · {item.subdomain}.openradar3d.com
+                            {item.city} · {item.subdomain}.openradar3d.com
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-[11px] text-slate-400">
-                            {item.sceneType === 'full-3d' ? '3D completo' : `${item.runways.length} pistas 3D`}
+                            {getSceneBadgeLabel(item)}
                           </span>
                           {isCurrent && <Check className="h-3.5 w-3.5 text-sky-400" />}
                         </div>

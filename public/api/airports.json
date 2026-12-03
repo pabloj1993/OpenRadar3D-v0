@@ -1,0 +1,666 @@
+{
+  "LEMD": {
+    "icao": "LEMD",
+    "iata": "MAD",
+    "name": "Aeropuerto Adolfo Suárez Madrid-Barajas",
+    "lat": 40.488,
+    "lon": -3.567,
+    "elevationFt": 2001
+  },
+  "LEBL": {
+    "icao": "LEBL",
+    "iata": "BCN",
+    "name": "Aeropuerto Josep Tarradellas Barcelona-El Prat",
+    "lat": 41.2974,
+    "lon": 2.0833,
+    "elevationFt": 14
+  },
+  "LEPA": {
+    "icao": "LEPA",
+    "iata": "PMI",
+    "name": "Aeropuerto de Palma de Mallorca",
+    "lat": 39.5517,
+    "lon": 2.7388,
+    "elevationFt": 27
+  },
+  "LEMG": {
+    "icao": "LEMG",
+    "iata": "AGP",
+    "name": "Aeropuerto de Málaga-Costa del Sol",
+    "lat": 36.6749,
+    "lon": -4.4991,
+    "elevationFt": 52
+  },
+  "LEAL": {
+    "icao": "LEAL",
+    "iata": "ALC",
+    "name": "Aeropuerto de Alicante-Elche Miguel Hernández",
+    "lat": 38.2822,
+    "lon": -0.5582,
+    "elevationFt": 142
+  },
+  "GCLP": {
+    "icao": "GCLP",
+    "iata": "LPA",
+    "name": "Aeropuerto de Gran Canaria",
+    "lat": 27.9319,
+    "lon": -15.3866,
+    "elevationFt": 78
+  },
+  "GCTS": {
+    "icao": "GCTS",
+    "iata": "TFS",
+    "name": "Aeropuerto de Tenerife Sur",
+    "lat": 28.0445,
+    "lon": -16.5725,
+    "elevationFt": 209
+  },
+  "GCXO": {
+    "icao": "GCXO",
+    "iata": "TFN",
+    "name": "Aeropuerto de Tenerife Norte-Ciudad de La Laguna",
+    "lat": 28.4827,
+    "lon": -16.3415,
+    "elevationFt": 2076
+  },
+  "LEIB": {
+    "icao": "LEIB",
+    "iata": "IBZ",
+    "name": "Aeropuerto de Ibiza",
+    "lat": 38.8729,
+    "lon": 1.3731,
+    "elevationFt": 24
+  },
+  "LEVC": {
+    "icao": "LEVC",
+    "iata": "VLC",
+    "name": "Aeropuerto de Valencia",
+    "lat": 39.4893,
+    "lon": -0.4816,
+    "elevationFt": 240
+  },
+  "LEZL": {
+    "icao": "LEZL",
+    "iata": "SVQ",
+    "name": "Aeropuerto de Sevilla",
+    "lat": 37.418,
+    "lon": -5.8931,
+    "elevationFt": 112
+  },
+  "GCRR": {
+    "icao": "GCRR",
+    "iata": "ACE",
+    "name": "Aeropuerto César Manrique-Lanzarote",
+    "lat": 28.9455,
+    "lon": -13.6052,
+    "elevationFt": 47
+  },
+  "LEBB": {
+    "icao": "LEBB",
+    "iata": "BIO",
+    "name": "Aeropuerto de Bilbao",
+    "lat": 43.3011,
+    "lon": -2.9106,
+    "elevationFt": 138
+  },
+  "GCFV": {
+    "icao": "GCFV",
+    "iata": "FUE",
+    "name": "Aeropuerto de Fuerteventura",
+    "lat": 28.4527,
+    "lon": -13.8638,
+    "elevationFt": 83
+  },
+  "LEMH": {
+    "icao": "LEMH",
+    "iata": "MAH",
+    "name": "Aeropuerto de Menorca",
+    "lat": 39.8626,
+    "lon": 4.2186,
+    "elevationFt": 302
+  },
+  "LEST": {
+    "icao": "LEST",
+    "iata": "SCQ",
+    "name": "Aeropuerto de Santiago-Rosalía de Castro",
+    "lat": 42.8963,
+    "lon": -8.4151,
+    "elevationFt": 1213
+  },
+  "LEAS": {
+    "icao": "LEAS",
+    "iata": "OVD",
+    "name": "Aeropuerto de Asturias",
+    "lat": 43.5636,
+    "lon": -6.0346,
+    "elevationFt": 416
+  },
+  "LEGE": {
+    "icao": "LEGE",
+    "iata": "GRO",
+    "name": "Aeropuerto de Girona-Costa Brava",
+    "lat": 41.901,
+    "lon": 2.7605,
+    "elevationFt": 468
+  },
+  "GCLA": {
+    "icao": "GCLA",
+    "iata": "SPC",
+    "name": "Aeropuerto de La Palma",
+    "lat": 28.6265,
+    "lon": -17.7556,
+    "elevationFt": 107
+  },
+  "LEXJ": {
+    "icao": "LEXJ",
+    "iata": "SDR",
+    "name": "Aeropuerto Seve Ballesteros-Santander",
+    "lat": 43.4271,
+    "lon": -3.82,
+    "elevationFt": 16
+  },
+  "LECO": {
+    "icao": "LECO",
+    "iata": "LCG",
+    "name": "Aeropuerto de A Coruña",
+    "lat": 43.3021,
+    "lon": -8.3773,
+    "elevationFt": 326
+  },
+  "LERS": {
+    "icao": "LERS",
+    "iata": "REU",
+    "name": "Aeropuerto de Reus",
+    "lat": 41.1474,
+    "lon": 1.1672,
+    "elevationFt": 234
+  },
+  "LEVX": {
+    "icao": "LEVX",
+    "iata": "VGO",
+    "name": "Aeropuerto de Vigo",
+    "lat": 42.2318,
+    "lon": -8.6268,
+    "elevationFt": 856
+  },
+  "LEJR": {
+    "icao": "LEJR",
+    "iata": "XRY",
+    "name": "Aeropuerto de Jerez",
+    "lat": 36.7446,
+    "lon": -6.0601,
+    "elevationFt": 93
+  },
+  "LEGR": {
+    "icao": "LEGR",
+    "iata": "GRX",
+    "name": "Aeropuerto Federico García Lorca Granada-Jaén",
+    "lat": 37.1887,
+    "lon": -3.7774,
+    "elevationFt": 1860
+  },
+  "LEMI": {
+    "icao": "LEMI",
+    "iata": "RMU",
+    "name": "Aeropuerto Internacional Región de Murcia",
+    "lat": 37.803,
+    "lon": -1.125,
+    "elevationFt": 644
+  },
+  "LEAM": {
+    "icao": "LEAM",
+    "iata": "LEI",
+    "name": "Aeropuerto de Almería",
+    "lat": 36.8439,
+    "lon": -2.3701,
+    "elevationFt": 70
+  },
+  "LEZG": {
+    "icao": "LEZG",
+    "iata": "ZAZ",
+    "name": "Aeropuerto de Zaragoza",
+    "lat": 41.6662,
+    "lon": -1.0416,
+    "elevationFt": 863
+  },
+  "GEML": {
+    "icao": "GEML",
+    "iata": "MLN",
+    "name": "Aeropuerto de Melilla",
+    "lat": 35.2798,
+    "lon": -2.9563,
+    "elevationFt": 157
+  },
+  "LESO": {
+    "icao": "LESO",
+    "iata": "EAS",
+    "name": "Aeropuerto de San Sebastián",
+    "lat": 43.3565,
+    "lon": -1.7906,
+    "elevationFt": 16
+  },
+  "LEPP": {
+    "icao": "LEPP",
+    "iata": "PNA",
+    "name": "Aeropuerto de Pamplona",
+    "lat": 42.77,
+    "lon": -1.6463,
+    "elevationFt": 1504
+  },
+  "GCHI": {
+    "icao": "GCHI",
+    "iata": "VDE",
+    "name": "Aeropuerto de El Hierro",
+    "lat": 27.8148,
+    "lon": -17.8871,
+    "elevationFt": 103
+  },
+  "GCGM": {
+    "icao": "GCGM",
+    "iata": "GMZ",
+    "name": "Aeropuerto de La Gomera",
+    "lat": 28.0296,
+    "lon": -17.2146,
+    "elevationFt": 716
+  },
+  "LECH": {
+    "icao": "LECH",
+    "iata": "CDT",
+    "name": "Aeropuerto de Castellón-Costa Azahar",
+    "lat": 40.2142,
+    "lon": 0.0736,
+    "elevationFt": 1182
+  },
+  "LEDA": {
+    "icao": "LEDA",
+    "iata": "ILD",
+    "name": "Aeropuerto de Lleida-Alguaire",
+    "lat": 41.728,
+    "lon": 0.5353,
+    "elevationFt": 1152
+  },
+  "LEVD": {
+    "icao": "LEVD",
+    "iata": "VLL",
+    "name": "Aeropuerto de Valladolid",
+    "lat": 41.7061,
+    "lon": -4.8519,
+    "elevationFt": 2776
+  },
+  "LEVT": {
+    "icao": "LEVT",
+    "iata": "VIT",
+    "name": "Aeropuerto de Vitoria",
+    "lat": 42.8828,
+    "lon": -2.7245,
+    "elevationFt": 1682
+  },
+  "LEBZ": {
+    "icao": "LEBZ",
+    "iata": "BJZ",
+    "name": "Aeropuerto de Badajoz",
+    "lat": 38.8913,
+    "lon": -6.8213,
+    "elevationFt": 609
+  },
+  "LELN": {
+    "icao": "LELN",
+    "iata": "LEN",
+    "name": "Aeropuerto de León",
+    "lat": 42.589,
+    "lon": -5.6556,
+    "elevationFt": 3006
+  },
+  "LESA": {
+    "icao": "LESA",
+    "iata": "SLM",
+    "name": "Aeropuerto de Salamanca",
+    "lat": 40.9521,
+    "lon": -5.502,
+    "elevationFt": 2595
+  },
+  "LERJ": {
+    "icao": "LERJ",
+    "iata": "RJL",
+    "name": "Aeropuerto de Logroño-Agoncillo",
+    "lat": 42.4536,
+    "lon": -2.3208,
+    "elevationFt": 1161
+  },
+  "LEBG": {
+    "icao": "LEBG",
+    "iata": "RGS",
+    "name": "Aeropuerto de Burgos",
+    "lat": 42.3576,
+    "lon": -3.6208,
+    "elevationFt": 2945
+  },
+  "LEBA": {
+    "icao": "LEBA",
+    "iata": "ODB",
+    "name": "Aeropuerto de Córdoba",
+    "lat": 37.842,
+    "lon": -4.8489,
+    "elevationFt": 297
+  },
+  "LESU": {
+    "icao": "LESU",
+    "iata": "LEU",
+    "name": "Aeropuerto de Andorra-La Seu d'Urgell",
+    "lat": 42.3414,
+    "lon": 1.4047,
+    "elevationFt": 2630
+  },
+  "EGLL": {
+    "icao": "EGLL",
+    "iata": "LHR",
+    "name": "London Heathrow Airport",
+    "lat": 51.47,
+    "lon": -0.4543,
+    "elevationFt": 83
+  },
+  "EGKK": {
+    "icao": "EGKK",
+    "iata": "LGW",
+    "name": "London Gatwick Airport",
+    "lat": 51.1537,
+    "lon": -0.1821,
+    "elevationFt": 202
+  },
+  "EGCC": {
+    "icao": "EGCC",
+    "iata": "MAN",
+    "name": "Manchester Airport",
+    "lat": 53.3537,
+    "lon": -2.275,
+    "elevationFt": 257
+  },
+  "EGSS": {
+    "icao": "EGSS",
+    "iata": "STN",
+    "name": "London Stansted Airport",
+    "lat": 51.885,
+    "lon": 0.235,
+    "elevationFt": 348
+  },
+  "EGPH": {
+    "icao": "EGPH",
+    "iata": "EDI",
+    "name": "Edinburgh Airport",
+    "lat": 55.95,
+    "lon": -3.3725,
+    "elevationFt": 136
+  },
+  "LFPG": {
+    "icao": "LFPG",
+    "iata": "CDG",
+    "name": "Aéroport Paris-Charles de Gaulle",
+    "lat": 49.0097,
+    "lon": 2.5479,
+    "elevationFt": 392
+  },
+  "LFPO": {
+    "icao": "LFPO",
+    "iata": "ORY",
+    "name": "Aéroport de Paris-Orly",
+    "lat": 48.7262,
+    "lon": 2.3652,
+    "elevationFt": 291
+  },
+  "LFMN": {
+    "icao": "LFMN",
+    "iata": "NCE",
+    "name": "Aéroport Nice Côte d'Azur",
+    "lat": 43.6584,
+    "lon": 7.2159,
+    "elevationFt": 12
+  },
+  "LFLL": {
+    "icao": "LFLL",
+    "iata": "LYS",
+    "name": "Aéroport Lyon-Saint Exupéry",
+    "lat": 45.7256,
+    "lon": 5.0811,
+    "elevationFt": 821
+  },
+  "LFML": {
+    "icao": "LFML",
+    "iata": "MRS",
+    "name": "Aéroport Marseille Provence",
+    "lat": 43.4393,
+    "lon": 5.2214,
+    "elevationFt": 74
+  },
+  "EDDF": {
+    "icao": "EDDF",
+    "iata": "FRA",
+    "name": "Flughafen Frankfurt am Main",
+    "lat": 50.0379,
+    "lon": 8.5622,
+    "elevationFt": 364
+  },
+  "EDDM": {
+    "icao": "EDDM",
+    "iata": "MUC",
+    "name": "Flughafen München",
+    "lat": 48.3537,
+    "lon": 11.775,
+    "elevationFt": 1487
+  },
+  "EDDB": {
+    "icao": "EDDB",
+    "iata": "BER",
+    "name": "Flughafen Berlin Brandenburg",
+    "lat": 52.3667,
+    "lon": 13.5033,
+    "elevationFt": 157
+  },
+  "EDDL": {
+    "icao": "EDDL",
+    "iata": "DUS",
+    "name": "Flughafen Düsseldorf",
+    "lat": 51.2895,
+    "lon": 6.7668,
+    "elevationFt": 147
+  },
+  "EDDH": {
+    "icao": "EDDH",
+    "iata": "HAM",
+    "name": "Hamburg Airport",
+    "lat": 53.6304,
+    "lon": 9.9882,
+    "elevationFt": 53
+  },
+  "LIRF": {
+    "icao": "LIRF",
+    "iata": "FCO",
+    "name": "Aeroporto di Roma-Fiumicino",
+    "lat": 41.8003,
+    "lon": 12.2389,
+    "elevationFt": 15
+  },
+  "LIMC": {
+    "icao": "LIMC",
+    "iata": "MXP",
+    "name": "Aeroporto di Milano-Malpensa",
+    "lat": 45.6301,
+    "lon": 8.7255,
+    "elevationFt": 768
+  },
+  "LIPZ": {
+    "icao": "LIPZ",
+    "iata": "VCE",
+    "name": "Aeroporto di Venezia Marco Polo",
+    "lat": 45.5053,
+    "lon": 12.3519,
+    "elevationFt": 7
+  },
+  "LIRN": {
+    "icao": "LIRN",
+    "iata": "NAP",
+    "name": "Aeroporto Internazionale di Napoli",
+    "lat": 40.886,
+    "lon": 14.2908,
+    "elevationFt": 294
+  },
+  "LIME": {
+    "icao": "LIME",
+    "iata": "BGY",
+    "name": "Aeroporto di Milano-Bergamo (Orio al Serio)",
+    "lat": 45.6739,
+    "lon": 9.7042,
+    "elevationFt": 782
+  },
+  "EHAM": {
+    "icao": "EHAM",
+    "iata": "AMS",
+    "name": "Amsterdam Airport Schiphol",
+    "lat": 52.3105,
+    "lon": 4.7683,
+    "elevationFt": -11
+  },
+  "LPPT": {
+    "icao": "LPPT",
+    "iata": "LIS",
+    "name": "Aeroporto Humberto Delgado (Lisboa)",
+    "lat": 38.7756,
+    "lon": -9.1354,
+    "elevationFt": 374
+  },
+  "LPPR": {
+    "icao": "LPPR",
+    "iata": "OPO",
+    "name": "Aeroporto Francisco Sá Carneiro (Porto)",
+    "lat": 41.2481,
+    "lon": -8.6814,
+    "elevationFt": 228
+  },
+  "LPFR": {
+    "icao": "LPFR",
+    "iata": "FAO",
+    "name": "Aeroporto Internacional de Faro",
+    "lat": 37.0144,
+    "lon": -7.9659,
+    "elevationFt": 24
+  },
+  "LSZH": {
+    "icao": "LSZH",
+    "iata": "ZRH",
+    "name": "Flughafen Zürich",
+    "lat": 47.4582,
+    "lon": 8.5555,
+    "elevationFt": 1416
+  },
+  "LSGG": {
+    "icao": "LSGG",
+    "iata": "GVA",
+    "name": "Aéroport de Genève",
+    "lat": 46.2381,
+    "lon": 6.109,
+    "elevationFt": 1411
+  },
+  "LOWW": {
+    "icao": "LOWW",
+    "iata": "VIE",
+    "name": "Flughafen Wien-Schwechat",
+    "lat": 48.1103,
+    "lon": 16.5697,
+    "elevationFt": 600
+  },
+  "EBBR": {
+    "icao": "EBBR",
+    "iata": "BRU",
+    "name": "Brussels Airport (Zaventem)",
+    "lat": 50.901,
+    "lon": 4.4856,
+    "elevationFt": 184
+  },
+  "EIDW": {
+    "icao": "EIDW",
+    "iata": "DUB",
+    "name": "Dublin Airport",
+    "lat": 53.4264,
+    "lon": -6.2499,
+    "elevationFt": 242
+  },
+  "EKCH": {
+    "icao": "EKCH",
+    "iata": "CPH",
+    "name": "Copenhagen Airport (Kastrup)",
+    "lat": 55.618,
+    "lon": 12.6508,
+    "elevationFt": 17
+  },
+  "ESSA": {
+    "icao": "ESSA",
+    "iata": "ARN",
+    "name": "Stockholm Arlanda Airport",
+    "lat": 59.6498,
+    "lon": 17.9238,
+    "elevationFt": 137
+  },
+  "ENGM": {
+    "icao": "ENGM",
+    "iata": "OSL",
+    "name": "Oslo Airport (Gardermoen)",
+    "lat": 60.1976,
+    "lon": 11.1004,
+    "elevationFt": 681
+  },
+  "EFHK": {
+    "icao": "EFHK",
+    "iata": "HEL",
+    "name": "Helsinki-Vantaa Airport",
+    "lat": 60.3172,
+    "lon": 24.9633,
+    "elevationFt": 179
+  },
+  "LGAV": {
+    "icao": "LGAV",
+    "iata": "ATH",
+    "name": "Athens International Airport Eleftherios Venizelos",
+    "lat": 37.9364,
+    "lon": 23.9445,
+    "elevationFt": 308
+  },
+  "EPWA": {
+    "icao": "EPWA",
+    "iata": "WAW",
+    "name": "Warsaw Chopin Airport",
+    "lat": 52.1657,
+    "lon": 20.9671,
+    "elevationFt": 362
+  },
+  "LKPR": {
+    "icao": "LKPR",
+    "iata": "PRG",
+    "name": "Václav Havel Airport Prague",
+    "lat": 50.1008,
+    "lon": 14.26,
+    "elevationFt": 1247
+  },
+  "LHBP": {
+    "icao": "LHBP",
+    "iata": "BUD",
+    "name": "Budapest Ferenc Liszt International Airport",
+    "lat": 47.4369,
+    "lon": 19.2556,
+    "elevationFt": 495
+  },
+  "LTFM": {
+    "icao": "LTFM",
+    "iata": "IST",
+    "name": "Istanbul Airport",
+    "lat": 41.2753,
+    "lon": 28.7519,
+    "elevationFt": 325
+  },
+  "KJFK": {
+    "icao": "KJFK",
+    "iata": "JFK",
+    "name": "John F. Kennedy International Airport",
+    "lat": 40.6413,
+    "lon": -73.7781,
+    "elevationFt": 13
+  }
+}
