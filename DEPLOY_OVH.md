@@ -80,3 +80,19 @@ La aplicación detecta automáticamente el subdominio, ruta o parámetro `?airpo
 2. Añade los subdominios que desees (por ejemplo `mad.openradar3d.com`, `bcn.openradar3d.com`, etc.) apuntando todos **al mismo directorio raíz `/www`** que `openradar3d.com` y marca **SSL** (Let's Encrypt).
 3. OVH creará automáticamente los registros DNS `A` y el certificado HTTPS. Al entrar en `mad.openradar3d.com`, cargará directamente Madrid-Barajas y `bcn.openradar3d.com` abrirá Barcelona-El Prat.
 
+---
+
+## 6. Despliegue automático desde GitHub (GitHub Actions)
+
+El repositorio incluye el flujo `.github/workflows/deploy-ovh.yml`, que compila el proyecto (`npm run build`) y sube automáticamente el contenido de `dist/` a OVH cada vez que haces `push` a `main` o `feat/ovh-php` (o cuando lo lanzas manualmente desde la pestaña **Actions**).
+
+### Configuración única en GitHub
+1. **Desactiva** el despliegue Git nativo de OVH si lo activaste (OVH solo clona el código fuente sin compilar).
+2. En tu repositorio de GitHub ve a **Settings > Secrets and variables > Actions > Secrets** y añade estos 4 secretos (los datos FTP están en OVH dentro de *Alojamiento > FTP - SSH*):
+   - `OVH_FTP_SERVER`: tu servidor FTP de OVH (por ejemplo `ftp.cluster029.hosting.ovh.net`).
+   - `OVH_FTP_USERNAME`: tu usuario FTP de OVH.
+   - `OVH_FTP_PASSWORD`: tu contraseña FTP de OVH.
+   - `OVH_FTP_DIR`: ruta remota completa de la carpeta en OVH (por ejemplo `/ruta/a/OpenRadar3D/`).
+3. El flujo conserva intactos `api/config.php` y la caché `api/cache/` en cada despliegue.
+
+

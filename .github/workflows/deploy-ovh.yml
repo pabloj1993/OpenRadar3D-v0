@@ -1,0 +1,74 @@
+name: Desplegar OpenRadar3D en OVH
+
+on:
+  push:
+    branches:
+      - main
+      - feat/ovh-php
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ovh-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Compilar Vite y subir dist/ a OVH
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Compilar aplicación para producción (dist/)
+        run: npm run build
+
+      - name: Verificar archivos críticos en dist/
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+          test -f dist/api/index.php
+          test -f dist/api/airports.json
+          test -f dist/ads.txt
+
+      - name: Validar ruta remota (secreto OVH_FTP_DIR)
+        env:
+          RAW_DIR: ${{ secrets.OVH_FTP_DIR }}
+        run: |
+          if [ -z "$RAW_DIR" ]; then
+            echo "Falta configurar el secreto OVH_FTP_DIR en GitHub Actions." >&2
+            exit 1
+          fi
+          CLEAN_DIR="${RAW_DIR%/}/"
+          echo "::add-mask::$CLEAN_DIR"
+          echo "TARGET_FTP_DIR=$CLEAN_DIR" >> "$GITHUB_ENV"
+
+      - name: Subir dist/ al alojamiento OVH (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.OVH_FTP_SERVER }}
+          username: ${{ secrets.OVH_FTP_USERNAME }}
+          password: ${{ secrets.OVH_FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./dist/
+          server-dir: ${{ env.TARGET_FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            api/config.php
+            api/cache/**
