@@ -31,6 +31,7 @@ import {
   type AirportSpec,
   type ContinentId,
 } from '../data/airports.ts';
+import { AdSenseSlot } from './AdSenseSlot.tsx';
 import type {
   ActiveProvider,
   AirportWeatherResponse,
@@ -820,146 +821,149 @@ export function RadarOverlay({
         )}
       </div>
 
-      {/* Collapsible Bottom Control Dock */}
-      <div className="pointer-events-none flex flex-col items-center px-3 pb-4 sm:pb-5">
-        {!dockCollapsed && flightListOpen && (
-          <div className="pointer-events-auto mb-2 w-full max-w-[920px] rounded-xl border border-white/10 bg-[#0B101B]/95 p-3 shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar indicativo, aerolínea, matrícula o modelo..."
-                  className="w-full rounded-lg border border-white/10 bg-[#070B12] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
-                />
-              </div>
+      {/* Bottom Row: Collapsible Control Dock (Left) + Slim Bar-Height AdSense Banner (Right) */}
+      <div className="pointer-events-none w-full px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col md:flex-row items-center md:items-end justify-between gap-2">
+          {/* Left: Flight List Drawer + Controls Toggle + Main Control Dock */}
+          <div className="pointer-events-none flex-1 w-full min-w-0 flex flex-col items-start">
+            {!dockCollapsed && flightListOpen && (
+              <div className="pointer-events-auto mb-2 w-full rounded-xl border border-white/10 bg-[#0B101B]/95 p-3 shadow-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Buscar indicativo, aerolínea, matrícula o modelo..."
+                      className="w-full rounded-lg border border-white/10 bg-[#070B12] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                    />
+                  </div>
 
-              <div className="flex items-center gap-1 rounded-lg bg-[#070B12] p-0.5 border border-white/10">
-                {(
-                  [
-                    { id: 'all', label: `Todos (${flights.length})` },
-                    { id: 'air', label: `En vuelo (${airborneCount})` },
-                    { id: 'ground', label: `Tierra (${groundCount})` },
-                  ] as const
-                ).map((tab) => (
+                  <div className="flex items-center gap-1 rounded-lg bg-[#070B12] p-0.5 border border-white/10">
+                    {(
+                      [
+                        { id: 'all', label: `Todos (${flights.length})` },
+                        { id: 'air', label: `En vuelo (${airborneCount})` },
+                        { id: 'ground', label: `Tierra (${groundCount})` },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setFilterMode(tab.id)}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                          filterMode === tab.id
+                            ? 'bg-sky-500 text-white'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
                   <button
-                    key={tab.id}
                     type="button"
-                    onClick={() => setFilterMode(tab.id)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      filterMode === tab.id
-                        ? 'bg-sky-500 text-white'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
+                    onClick={() => setFlightListOpen(false)}
+                    aria-label="Cerrar lista de vuelos"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
                   >
-                    {tab.label}
+                    <X className="h-4 w-4" />
                   </button>
-                ))}
-              </div>
+                </div>
 
+                <div className="radar-scroll mt-2 max-h-56 overflow-y-auto divide-y divide-white/5">
+                  {filteredFlights.length === 0 ? (
+                    <div className="py-6 text-center text-xs text-slate-400">
+                      No se encontraron aeronaves que coincidan con el filtro actual.
+                    </div>
+                  ) : (
+                    filteredFlights.map((f) => {
+                      const isSel = selectedFlight?.id === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectFlight(f.id);
+                            setFlightListOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                            isSel ? 'bg-sky-500/20 text-white' : 'hover:bg-white/5 text-slate-200'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className="inline-block h-3 w-1 rounded-sm shrink-0"
+                              style={{ backgroundColor: f.airlineColor }}
+                              aria-hidden="true"
+                            />
+                            <div className="flex items-baseline gap-1.5 min-w-[92px] shrink-0">
+                              <span className="font-mono-tabular font-semibold text-white">
+                                {f.flightNumber || f.callsign}
+                              </span>
+                              {f.flightNumber && f.flightNumber !== f.callsign && (
+                                <span className="font-mono-tabular text-[10px] text-slate-400">
+                                  {f.callsign}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-slate-300 truncate">
+                              {f.airlineName}
+                              {f.aircraftType ? ` · ${f.aircraftType}` : ''}
+                              {f.registration ? ` · ${f.registration}` : ''}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-3 font-mono-tabular text-[11px] text-slate-300 shrink-0">
+                            <span>{f.onGround ? 'Tierra' : `${f.altitudeFt.toLocaleString('es-ES')} ft`}</span>
+                            <span className="text-slate-500">·</span>
+                            <span>{f.groundSpeedKt} kt</span>
+                            <span className="text-slate-500">·</span>
+                            <span className="text-sky-300">{f.distanceNm} NM</span>
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="pointer-events-auto mb-1.5 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setFlightListOpen(false)}
-                aria-label="Cerrar lista de vuelos"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                onClick={() => setDockCollapsed((c) => !c)}
+                className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B101B]/92 px-3 py-1 text-[11px] font-medium text-slate-300 hover:text-white hover:border-white/20 transition-colors cursor-pointer whitespace-nowrap"
+                title="Atajo de teclado: H"
               >
-                <X className="h-4 w-4" />
+                {dockCollapsed ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" />
+                    Mostrar controles (H)
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" />
+                    Ocultar controles (H)
+                  </>
+                )}
               </button>
-            </div>
-
-            <div className="radar-scroll mt-2 max-h-56 overflow-y-auto divide-y divide-white/5">
-              {filteredFlights.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400">
-                  No se encontraron aeronaves que coincidan con el filtro actual.
-                </div>
-              ) : (
-                filteredFlights.map((f) => {
-                  const isSel = selectedFlight?.id === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => {
-                        onSelectFlight(f.id);
-                        setFlightListOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
-                        isSel ? 'bg-sky-500/20 text-white' : 'hover:bg-white/5 text-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className="inline-block h-3 w-1 rounded-sm shrink-0"
-                          style={{ backgroundColor: f.airlineColor }}
-                          aria-hidden="true"
-                        />
-                        <div className="flex items-baseline gap-1.5 min-w-[92px] shrink-0">
-                          <span className="font-mono-tabular font-semibold text-white">
-                            {f.flightNumber || f.callsign}
-                          </span>
-                          {f.flightNumber && f.flightNumber !== f.callsign && (
-                            <span className="font-mono-tabular text-[10px] text-slate-400">
-                              {f.callsign}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-slate-300 truncate">
-                          {f.airlineName}
-                          {f.aircraftType ? ` · ${f.aircraftType}` : ''}
-                          {f.registration ? ` · ${f.registration}` : ''}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3 font-mono-tabular text-[11px] text-slate-300 shrink-0">
-                        <span>{f.onGround ? 'Tierra' : `${f.altitudeFt.toLocaleString('es-ES')} ft`}</span>
-                        <span className="text-slate-500">·</span>
-                        <span>{f.groundSpeedKt} kt</span>
-                        <span className="text-slate-500">·</span>
-                        <span className="text-sky-300">{f.distanceNm} NM</span>
-                      </div>
-                    </button>
-                  );
-                })
+              {!dockCollapsed && (
+                <span className="hidden xl:inline-block rounded-lg border border-white/10 bg-[#0B101B]/88 px-2.5 py-1 text-[11px] text-slate-400">
+                  Arrastrar izq.: mover mapa · Clic der.: rotar 3D · Rueda: zoom
+                </span>
               )}
             </div>
-          </div>
-        )}
 
-        <div className="pointer-events-auto mb-1.5 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDockCollapsed((c) => !c)}
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B101B]/92 px-3 py-1 text-[11px] font-medium text-slate-300 hover:text-white hover:border-white/20 transition-colors cursor-pointer whitespace-nowrap"
-            title="Atajo de teclado: H"
-          >
-            {dockCollapsed ? (
-              <>
-                <ChevronUp className="h-3.5 w-3.5" />
-                Mostrar controles (H)
-              </>
-            ) : (
-              <>
-                <ChevronDown className="h-3.5 w-3.5" />
-                Ocultar controles (H)
-              </>
-            )}
-          </button>
-          {!dockCollapsed && (
-            <span className="hidden md:inline-block rounded-lg border border-white/10 bg-[#0B101B]/88 px-2.5 py-1 text-[11px] text-slate-400">
-              Arrastrar izq.: mover mapa · Clic der.: rotar 3D · Rueda: zoom
-            </span>
-          )}
-        </div>
-
-        <div
-          className={`pointer-events-auto w-full max-w-[1160px] rounded-xl border border-white/12 bg-[#0B101B]/94 px-3 py-2.5 shadow-2xl transition-transform duration-200 ${
-            dockCollapsed
-              ? 'translate-y-[140%] pointer-events-none opacity-0 h-0 p-0 overflow-hidden border-0'
-              : 'translate-y-0 opacity-100'
-          }`}
-        >
+            <div
+              className={`pointer-events-auto w-full rounded-xl border border-white/12 bg-[#0B101B]/94 px-3 py-2 shadow-2xl transition-transform duration-200 ${
+                dockCollapsed
+                  ? 'translate-y-[140%] pointer-events-none opacity-0 h-0 p-0 overflow-hidden border-0'
+                  : 'translate-y-0 opacity-100'
+              }`}
+            >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -1113,6 +1117,21 @@ export function RadarOverlay({
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Right: Slim 320x50 Google AdSense Banner matching Control Bar Height */}
+          <aside
+            aria-label="Publicidad"
+            className="pointer-events-auto shrink-0 w-[322px] max-w-full h-[52px] rounded-xl border border-white/10 bg-[#0B101B]/92 shadow-xl overflow-hidden flex items-center justify-center"
+          >
+            <AdSenseSlot
+              slot="6865106765"
+              width={320}
+              height={50}
+              className="w-[320px] h-[50px] overflow-hidden flex items-center justify-center"
+            />
+          </aside>
         </div>
       </div>
     </div>

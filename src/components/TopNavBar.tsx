@@ -16,6 +16,7 @@ const NAV_ITEMS: Array<{ id: AppPageId; label: string }> = [
 
 export function TopNavBar({ activePage, onNavigate }: TopNavBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const handleSelect = (page: AppPageId) => {
     setMobileMenuOpen(false);
@@ -25,13 +26,21 @@ export function TopNavBar({ activePage, onNavigate }: TopNavBarProps) {
   return (
     <header className="relative z-40 shrink-0 border-b border-white/10 bg-[#090D16]/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6">
-        {/* Zone 1: Brand Wordmark + BETA indicator */}
+        {/* Zone 1: Brand Logo + Wordmark + BETA indicator */}
         <button
           type="button"
           onClick={() => handleSelect('radar')}
-          className="flex items-center gap-2 whitespace-nowrap shrink-0 group cursor-pointer"
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group cursor-pointer"
           title="OpenRadar3D (versión Beta en desarrollo)"
         >
+          {!logoFailed && (
+            <img
+              src="/recursos/logo.png"
+              alt="Logo OpenRadar3D"
+              onError={() => setLogoFailed(true)}
+              className="h-8 w-auto max-w-[36px] object-contain shrink-0"
+            />
+          )}
           <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-sky-300 transition-colors">
             OpenRadar3D
           </span>

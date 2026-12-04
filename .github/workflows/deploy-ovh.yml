@@ -36,6 +36,27 @@ jobs:
       - name: Compilar aplicación para producción (dist/)
         run: npm run build
 
+      - name: Incluir favicon.ico y recursos/ si existen en la raíz del repo
+        run: |
+          if [ -f favicon.ico ] && [ ! -f dist/favicon.ico ]; then
+            cp favicon.ico dist/favicon.ico
+          fi
+          if [ -d recursos ]; then
+            mkdir -p dist/recursos
+            cp -r recursos/. dist/recursos/
+          fi
+          {
+            echo "FTP_EXCLUDE<<EOF"
+            echo "**/.git*"
+            echo "**/.git*/**"
+            echo "**/node_modules/**"
+            echo "api/config.php"
+            echo "api/cache/**"
+            if [ ! -f dist/favicon.ico ]; then echo "favicon.ico"; fi
+            if [ ! -d dist/recursos ]; then echo "recursos/**"; fi
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+
       - name: Verificar archivos críticos en dist/
         run: |
           test -f dist/index.html
@@ -65,9 +86,4 @@ jobs:
           protocol: ftp
           local-dir: ./dist/
           server-dir: ${{ env.TARGET_FTP_DIR }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            api/config.php
-            api/cache/**
+          exclude: ${{ env.FTP_EXCLUDE }}
